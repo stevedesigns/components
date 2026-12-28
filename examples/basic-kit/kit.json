@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "packageName": "@example/kit",
+  "entryFile": "src/index.tsx",
+  "extractedAt": "2026-12-28T17:55:13.735Z",
+  "components": [
+    {
+      "name": "Screen",
+      "importSpecifier": "@example/kit",
+      "sourceFile": "src/index.tsx",
+      "props": [
+        {
+          "name": "title",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "onBack",
+          "required": false,
+          "prop": {
+            "kind": "callback",
+            "params": "() => void"
+          }
+        },
+        {
+          "name": "footer",
+          "required": false,
+          "prop": {
+            "kind": "node"
+          }
+        },
+        {
+          "name": "children",
+          "required": false,
+          "prop": {
+            "kind": "node"
+          }
+        }
+      ],
+      "inheritedPropCount": 0
+    },
+    {
+      "name": "Button",
+      "importSpecifier": "@example/kit",
+      "sourceFile": "src/index.tsx",
+      "props": [
+        {
+          "name": "label",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "onPress",
+          "required": true,
+          "prop": {
+            "kind": "callback",
+            "params": "() => void"
+          }
+        },
+        {
+          "name": "variant",
+          "required": false,
+          "prop": {
+            "kind": "enum",
+            "values": [
+              "primary",
+              "secondary"
+            ]
+          }
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "prop": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "name": "loading",
+          "required": false,
+          "prop": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "inheritedPropCount": 0
+    },
+    {
+      "name": "TextField",
+      "importSpecifier": "@example/kit",
+      "sourceFile": "src/index.tsx",
+      "props": [
+        {
+          "name": "label",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "value",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "onChangeText",
+          "required": true,
+          "prop": {
+            "kind": "callback",
+            "params": "(value: string) => void"
+          }
+        }
+      ],
+      "inheritedPropCount": 0
+    },
+    {
+      "name": "Message",
+      "importSpecifier": "@example/kit",
+      "sourceFile": "src/index.tsx",
+      "props": [
+        {
+          "name": "title",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "description",
+          "required": false,
+          "prop": {
+            "kind": "string"
+          }
+        }
+      ],
+      "inheritedPropCount": 0
+    }
+  ]
+}

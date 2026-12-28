@@ -1,0 +1,17 @@
+.direnv/
+.nix-bin/
+.turbo/
+.env
+dist/
+node_modules/
+result
+pnpm-debug.log*
+*.tsbuildinfo
+
+# Local designer runtime status and transactional build staging.
+**/design-status.json
+**/.design-status.json
+**/*.__building__/
+.expo/
+examples/kit-preview/generated/
+design/dist/

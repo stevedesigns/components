@@ -1,0 +1,328 @@
+{
+  "metadata": {
+    "name": "Starter Design System",
+    "version": "0.1.0",
+    "packageName": "@starter/design-system",
+    "description": "A small starter design system. Edit tokens and components, then run `ds build`."
+  },
+  "colors": [
+    {
+      "name": "accent",
+      "light": "#4F46E5",
+      "dark": "#818CF8"
+    },
+    {
+      "name": "onAccent",
+      "light": "#FFFFFF",
+      "dark": "#111122"
+    },
+    {
+      "name": "surface",
+      "light": "#FFFFFF",
+      "dark": "#17171C"
+    },
+    {
+      "name": "surfaceRaised",
+      "light": "#F4F4F6",
+      "dark": "#22222A"
+    },
+    {
+      "name": "textPrimary",
+      "light": "#17171C",
+      "dark": "#F4F4F6"
+    },
+    {
+      "name": "textSecondary",
+      "light": "#5B5B66",
+      "dark": "#A3A3B2"
+    },
+    {
+      "name": "danger",
+      "light": "#DC2626",
+      "dark": "#F87171"
+    },
+    {
+      "name": "onDanger",
+      "light": "#FFFFFF",
+      "dark": "#2A0A0A"
+    },
+    {
+      "name": "border",
+      "light": "#E2E2E8",
+      "dark": "#33333D"
+    }
+  ],
+  "spacing": [
+    {
+      "name": "xs",
+      "value": 4
+    },
+    {
+      "name": "sm",
+      "value": 8
+    },
+    {
+      "name": "md",
+      "value": 16
+    },
+    {
+      "name": "lg",
+      "value": 24
+    },
+    {
+      "name": "xl",
+      "value": 32
+    }
+  ],
+  "radius": [
+    {
+      "name": "sm",
+      "value": 6
+    },
+    {
+      "name": "md",
+      "value": 12
+    },
+    {
+      "name": "lg",
+      "value": 20
+    },
+    {
+      "name": "pill",
+      "value": 999
+    }
+  ],
+  "typography": [
+    {
+      "name": "title",
+      "fontSize": 24,
+      "fontWeight": "700",
+      "lineHeight": 30,
+      "letterSpacing": -0.4
+    },
+    {
+      "name": "heading",
+      "fontSize": 18,
+      "fontWeight": "600",
+      "lineHeight": 24
+    },
+    {
+      "name": "body",
+      "fontSize": 16,
+      "fontWeight": "400",
+      "lineHeight": 22
+    },
+    {
+      "name": "caption",
+      "fontSize": 13,
+      "fontWeight": "500",
+      "lineHeight": 18
+    },
+    {
+      "name": "label",
+      "fontSize": 16,
+      "fontWeight": "600"
+    }
+  ],
+  "components": [
+    {
+      "archetype": "button",
+      "name": "Button",
+      "description": "Primary action button.",
+      "defaultVariant": "primary",
+      "variants": {
+        "primary": {
+          "kind": "filled",
+          "background": "accent",
+          "foreground": "onAccent",
+          "typography": "label",
+          "radius": "md",
+          "paddingHorizontal": "md",
+          "paddingVertical": "sm"
+        },
+        "secondary": {
+          "kind": "outlined",
+          "foreground": "accent",
+          "typography": "label",
+          "radius": "md",
+          "paddingHorizontal": "md",
+          "paddingVertical": "sm",
+          "borderColor": "border",
+          "borderWidth": 1
+        },
+        "destructive": {
+          "kind": "filled",
+          "background": "danger",
+          "foreground": "onDanger",
+          "typography": "label",
+          "radius": "md",
+          "paddingHorizontal": "md",
+          "paddingVertical": "sm"
+        },
+        "ghost": {
+          "kind": "text",
+          "foreground": "accent",
+          "typography": "label"
+        }
+      }
+    },
+    {
+      "archetype": "text",
+      "name": "AppText",
+      "description": "Semantic text with design-system roles.",
+      "defaultRole": "body",
+      "roles": {
+        "title": {
+          "typography": "title",
+          "color": "textPrimary"
+        },
+        "heading": {
+          "typography": "heading",
+          "color": "textPrimary"
+        },
+        "body": {
+          "typography": "body",
+          "color": "textPrimary"
+        },
+        "caption": {
+          "typography": "caption",
+          "color": "textSecondary"
+        }
+      }
+    },
+    {
+      "archetype": "surface",
+      "name": "Card",
+      "description": "Raised content container.",
+      "defaultVariant": "raised",
+      "variants": {
+        "raised": {
+          "background": "surfaceRaised",
+          "radius": "lg",
+          "padding": "md",
+          "gap": "sm"
+        },
+        "outlined": {
+          "background": "surface",
+          "radius": "lg",
+          "padding": "md",
+          "gap": "sm",
+          "borderColor": "border",
+          "borderWidth": 1
+        }
+      }
+    }
+  ],
+  "flows": [
+    {
+      "name": "DeleteAccount",
+      "description": "Confirm-before-delete wireframe for account removal.",
+      "initial": "settings",
+      "screens": {
+        "settings": {
+          "description": "Entry point with the destructive action.",
+          "elements": [
+            {
+              "kind": "text",
+              "component": "AppText",
+              "role": "title",
+              "text": "Account"
+            },
+            {
+              "kind": "surface",
+              "component": "Card",
+              "variant": "outlined",
+              "children": [
+                {
+                  "kind": "text",
+                  "component": "AppText",
+                  "role": "heading",
+                  "text": "Danger zone"
+                },
+                {
+                  "kind": "button",
+                  "component": "Button",
+                  "variant": "destructive",
+                  "label": "Delete account",
+                  "event": "DELETE"
+                }
+              ]
+            }
+          ],
+          "on": {
+            "DELETE": "confirm"
+          }
+        },
+        "confirm": {
+          "description": "Explicit confirmation before the irreversible step.",
+          "elements": [
+            {
+              "kind": "text",
+              "component": "AppText",
+              "role": "title",
+              "text": "Delete account?"
+            },
+            {
+              "kind": "surface",
+              "component": "Card",
+              "variant": "raised",
+              "children": [
+                {
+                  "kind": "text",
+                  "component": "AppText",
+                  "role": "body",
+                  "text": "This cannot be undone."
+                },
+                {
+                  "kind": "button",
+                  "component": "Button",
+                  "variant": "ghost",
+                  "label": "Cancel",
+                  "event": "CANCEL"
+                },
+                {
+                  "kind": "button",
+                  "component": "Button",
+                  "variant": "destructive",
+                  "label": "Delete forever",
+                  "event": "CONFIRM"
+                }
+              ]
+            }
+          ],
+          "on": {
+            "CANCEL": "settings",
+            "CONFIRM": "deleted"
+          }
+        },
+        "deleted": {
+          "description": "Terminal state with a restart affordance for the prototype.",
+          "elements": [
+            {
+              "kind": "text",
+              "component": "AppText",
+              "role": "title",
+              "text": "Account deleted"
+            },
+            {
+              "kind": "text",
+              "component": "AppText",
+              "role": "body",
+              "text": "Your account has been deleted."
+            },
+            {
+              "kind": "button",
+              "component": "Button",
+              "variant": "primary",
+              "label": "Start over",
+              "event": "RESTART"
+            }
+          ],
+          "on": {
+            "RESTART": "settings"
+          }
+        }
+      }
+    }
+  ]
+}

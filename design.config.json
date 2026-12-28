@@ -1,0 +1,5 @@
+{
+  "source": "design/send-message.ts",
+  "out": "examples/kit-preview/generated",
+  "preview": "examples/kit-preview"
+}

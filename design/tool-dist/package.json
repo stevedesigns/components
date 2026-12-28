@@ -1,0 +1,15 @@
+{
+  "name": "@workbench/design-system",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "sideEffects": false,
+  "peerDependencies": {
+    "@expo/ui": ">=58.0.0",
+    "react": "*",
+    "react-native": "*",
+    "@xstate/react": ">=4.0.0",
+    "xstate": ">=5.0.0"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "@test-fixtures/subpath",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./components": "./src/index.ts"
+  }
+}
