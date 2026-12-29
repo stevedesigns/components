@@ -42,6 +42,7 @@ export default {
           { to: "MessageCompose.errorNetwork", when: "no connection" },
         ],
       },
+      cantFail: ["BACK"],
       states: {
         ready: {
           root: {

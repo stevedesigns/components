@@ -34,7 +34,7 @@ import { validateDesignSystem } from "@components/validator";
 import type { KitManifest } from "@components/kit";
 import { generateKitScreenFiles } from "./kitScreens.js";
 
-export { flowGraph, flowMermaid } from "./flowGraph.js";
+export { failureWarning, flowGraph, flowMermaid } from "./flowGraph.js";
 export type { FlowGraph, FlowMove } from "./flowGraph.js";
 
 /**

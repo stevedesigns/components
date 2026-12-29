@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { flowMermaid, generateDesignSystemPackage } from "@components/compiler";
+import { failureWarning, flowMermaid, generateDesignSystemPackage } from "@components/compiler";
 import { checkCopy, fixMessages, flattenMessages, type CopyRules } from "@components/copy";
 import type { KitManifest, KitProp } from "@components/kit";
 import { designSystemSchema, starterDesignSystem, type DesignSystem } from "@components/schema";
@@ -56,9 +56,14 @@ function summary(ds: DesignSystem) {
   };
 }
 
+const warningOf = (design: DesignSystem) => {
+  const warning = failureWarning(design);
+  return warning ? { warning } : {};
+};
+
 const verdict = (file: string, result: ValidationResult) =>
   result.ok
-    ? { ok: true, source: ws.rel(file), summary: summary(result.designSystem) }
+    ? { ok: true, source: ws.rel(file), summary: summary(result.designSystem), ...warningOf(result.designSystem) }
     : { ok: false, source: ws.rel(file), issues: result.issues };
 
 function propType({ prop }: KitProp): string {
@@ -271,6 +276,7 @@ server.registerTool("release_design", {
     version,
     previous: status.released,
     changes: status.changes,
+    ...warningOf(result.designSystem),
     ...(status.released !== version ? { commit: [file, paths.snapshot, paths.changelog].map((p) => ws.rel(p)) } : {}),
   });
 });

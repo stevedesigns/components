@@ -7,7 +7,7 @@ description: Work out the right version for a changed design and release it. Use
 
 Run from the repository root. `<source>` is the design file, such as `design/list-app.ts`.
 
-1. **Validate.** `pnpm ds check <source>`. Fix every error at its source path.
+1. **Validate.** `pnpm ds check <source>`. Fix every error at its source path. If it warns about missing failure designs, show the designer the list before releasing. The app team will need them.
 2. **See what changed.** `pnpm ds diff <source>`. It compares the design to its last release and gives each change a level:
    - `fix`: looks, wording or example data. Apps just update.
    - `feature`: something new that apps can ignore, such as a screen or state.

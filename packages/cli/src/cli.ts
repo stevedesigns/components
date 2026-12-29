@@ -4,7 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
-import { flowMermaid, generateDesignSystemPackage } from "@components/compiler";
+import { failureWarning, flowMermaid, generateDesignSystemPackage } from "@components/compiler";
 import { extractKit } from "@components/kit/src/extract.js";
 import { starterDesignSystem } from "@components/schema";
 import { generateScreens, helpers, validateScreens, type ScreenSpecFile } from "@components/screens";
@@ -198,6 +198,7 @@ async function releaseDesign(sourcePath: string): Promise<number> {
   for (const c of status.changes) process.stdout.write(`  ${c.level.padEnd(8)}  ${c.path}: ${c.message}\n`);
   process.stdout.write(`Released ${design.metadata.name} ${version}${status.released ? ` (was ${status.released})` : ""}\n`);
   process.stdout.write(`Commit ${sourcePath} and ${releasePaths(sourcePath).snapshot.replace(/json$/, "{json,md}")}\n`);
+  warn(design);
   return 0;
 }
 
@@ -283,7 +284,14 @@ function check(source: unknown, kit?: KitManifest): number {
       (screenCount > 0 ? `, ${screenCount} screens` : "") +
       `)\n`,
   );
+  warn(ds);
   return 0;
+}
+
+/** Missing designs are worth saying but never block: unfinished work must still preview. */
+function warn(design: Parameters<typeof failureWarning>[0]): void {
+  const text = failureWarning(design);
+  if (text) process.stdout.write(`${text}\n`);
 }
 
 function build(source: unknown, outDir: string, kit?: KitManifest): number {
@@ -310,6 +318,7 @@ function build(source: unknown, outDir: string, kit?: KitManifest): number {
   writeFileSync(join(outDir, "resolved.json"), `${JSON.stringify(source, null, 2)}\n`);
 
   process.stdout.write(`Generated ${files.length} files (+ resolved.json) in ${outDir}\n`);
+  warn(result.designSystem);
   return 0;
 }
 

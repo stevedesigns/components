@@ -96,6 +96,7 @@ describe("moves", () => {
     [{ on: { GO: "Gone" } }, "screens.Home.on.GO", "unknown screen 'Gone'"],
     [{ on: { GO: "Next.gone" } }, "screens.Home.on.GO", "States of Next: done"],
     [{ on: { GO: "Home" } }, "screens.Home.on.GO", "this same screen"],
+    [{ cantFail: ["NOPE"] }, "screens.Home.cantFail.0", "Unknown action or state 'NOPE'"],
   ])("rejects %j", (moves, path, message) => {
     expect(check(moves)).toEqual([{ path, message: expect.stringContaining(message) }]);
   });

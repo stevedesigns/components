@@ -28,6 +28,8 @@ screens: {
     on: { CONTINUE: [{ to: "MessageReview" }, { to: "MessageCompose.errorNetwork", when: "offline" }], BACK: "Inbox" },
     // Optional: moves that need no tap.
     after: { loading: ["MessageCompose.ready", "MessageCompose.errorNetwork"] },
+    // Optional: actions and `after` states where nothing can go wrong.
+    cantFail: ["BACK"],
     // Review links. Every state needs at least one scenario.
     scenarios: {
       regular: { state: "ready", model: { body: "Hello", recipientName: "Ana", remaining: "275" } },
@@ -59,11 +61,18 @@ A builder in `packages/schema/src/builder.ts` style keeps this short
 5. `copy` keys exist; `{vars}` match the placeholders in the copy text and bind existing model fields; the copy passes `copyRules`. Copy cannot be used in place of a callback, boolean, number, enum, or style prop.
 6. Every action is used by at least one state; every used action is declared.
 7. Every state has a scenario; every scenario names a real state, supplies every declared model field with the right type, and rejects undeclared fields. List fields take an array of rows, each with exactly the declared row fields. `[]` is an empty list.
-8. `on` keys are declared actions, `after` keys are states, and both lead to real screens and states. A move within the same screen must name the state.
+8. `on` keys are declared actions, `after` keys are states, and both lead to real screens and states. A move within the same screen must name the state. `cantFail` lists declared actions or states.
 
 `on` and `after` describe the flow. They draw the preview's Flow page and the
 `ds flow` diagram, and tell the app team what to build. Generated screens never
 navigate by themselves. An action that stays put, such as typing, needs no entry.
+
+Once a design has moves, `ds check`, `ds build`, `ds release` and the preview
+warn about every action and `after` state with fewer than two outcomes, because
+nothing shows what happens when it fails. Design the failure and add it as a
+second outcome, or list the name in `cantFail`. Typing into a bound field is
+skipped. It is a warning, so unfinished designs still build.
+
 Adapters pass the generated `flow` export to `PreviewApp`.
 
 Write list data straight into the scenario:

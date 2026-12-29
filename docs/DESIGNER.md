@@ -99,6 +99,10 @@ its states, and tap a box to open it. To add or fix an arrow, tell your agent:
 The diagram shows what the design says. It does not run the app, and it lists
 taps that have no move set. `pnpm ds flow <source>` prints it for a document or PR.
 
+Once your screens have moves, the preview also warns when something has no design
+for failing, such as removing an item while offline. Ask your agent to design it,
+or to mark it as something that can't fail.
+
 ## Versions
 
 Apps depend on your design, so each release has a version. Ask your agent:
