@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { MyListScreen, type MyListModel, type MyListState } from "./generated/src/screens/MyList";
-import { item, samples } from "./samples";
+import { item, startingItems } from "./samples";
 
 type Items = MyListModel["items"];
 
@@ -16,7 +16,7 @@ export function WorkingList() {
 
   useEffect(() => {
     const load = setTimeout(() => {
-      setItems(samples.four ?? []);
+      setItems(startingItems);
       setState("ready");
     }, 900);
     return () => clearTimeout(load);

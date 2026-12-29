@@ -23,9 +23,8 @@ const list = (footer?: unknown) => ({
   ),
 });
 
-// ds check only accepts text here for a list, so each scenario names a sample list.
-// examples/list-preview/samples.ts holds the items; the generated screen takes a real array.
-const base = { items: "four", draft: "", draftEmpty: true, adding: false, count: "4 items", changed: "" };
+const items = ["Milk", "Eggs", "Bread", "Coffee"].map((title) => ({ id: title, title, removeLabel: `Remove ${title}` }));
+const base = { items, draft: "", draftEmpty: true, adding: false, count: "4 items", changed: "" };
 
 export default {
   metadata: { name: "List App", version: "0.1.0", packageName: "@example/list-screens", description: "Add items to a list and remove them." },
@@ -61,15 +60,15 @@ export default {
         loadFailed: { root: el("Screen", { title: copy("list.title") }, el("Message", { title: copy("list.loadFailed"), action: el("Button", { label: copy("list.retry"), onPress: { action: "RELOAD" } }) })) },
       },
       scenarios: {
-        loading: { state: "loading", model: { ...base, items: "none", count: "" } },
-        empty: { state: "ready", model: { ...base, items: "none", count: "" } },
+        loading: { state: "loading", model: { ...base, items: [], count: "" } },
+        empty: { state: "ready", model: { ...base, items: [], count: "" } },
         typing: { state: "ready", model: { ...base, draft: "Butter", draftEmpty: false } },
         items: { state: "ready", model: base },
         adding: { state: "ready", model: { ...base, draft: "Butter", draftEmpty: false, adding: true } },
-        removed: { state: "removed", model: { ...base, items: "afterRemove", count: "3 items", changed: "Eggs" } },
-        removedLast: { state: "removed", model: { ...base, items: "none", count: "", changed: "Milk" } },
+        removed: { state: "removed", model: { ...base, items: items.filter((i) => i.title !== "Eggs"), count: "3 items", changed: "Eggs" } },
+        removedLast: { state: "removed", model: { ...base, items: [], count: "", changed: "Milk" } },
         addFailed: { state: "addFailed", model: { ...base, draft: "Butter", draftEmpty: false, changed: "Butter" } },
-        loadFailed: { state: "loadFailed", model: { ...base, items: "none", count: "" } },
+        loadFailed: { state: "loadFailed", model: { ...base, items: [], count: "" } },
       },
     },
   },

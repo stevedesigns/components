@@ -83,9 +83,14 @@ const editItem = (footer: unknown) => ({
 });
 const save = el("Button", { label: copy("edit.save"), onPress: act("SAVE"), disabled: bind("cannotSave"), loading: bind("saving") });
 
-// ds check only accepts text here for a list, so each scenario names a sample in examples/lists-preview/samples.ts.
-const lists = { lists: "three", changed: "" };
-const one = { name: "Groceries", items: "four", count: "4 items", draft: "", draftEmpty: true, adding: false, deleting: false, changed: "" };
+const three = [
+  { id: "groceries", title: "Groceries", detail: "4 items" },
+  { id: "camping", title: "Camping", detail: "6 items" },
+  { id: "books", title: "Books to read", detail: "3 items" },
+];
+const groceries = [["Milk", ""], ["Eggs", "2"], ["Bread", ""], ["Coffee", ""]].map(([title, detail]) => ({ id: `groceries-${title}`, title, detail, removeLabel: `Remove ${title}` }));
+const lists = { lists: three, changed: "" };
+const one = { name: "Groceries", items: groceries, count: "4 items", draft: "", draftEmpty: true, adding: false, deleting: false, changed: "" };
 const edit = { listName: "Groceries", name: "Eggs", quantity: "2", note: "", atMinimum: false, cannotSave: true, saving: false };
 
 export default {
@@ -142,11 +147,11 @@ export default {
         loadFailed: { root: el("Screen", { title: copy("lists.title") }, el("Message", { title: copy("lists.loadFailed"), action: el("Button", { label: copy("shared.retry"), onPress: act("RELOAD") }) })) },
       },
       scenarios: {
-        loading: { state: "loading", model: { ...lists, lists: "none" } },
-        empty: { state: "ready", model: { ...lists, lists: "none" } },
+        loading: { state: "loading", model: { ...lists, lists: [] } },
+        empty: { state: "ready", model: { ...lists, lists: [] } },
         lists: { state: "ready", model: lists },
-        deleted: { state: "deleted", model: { lists: "afterDelete", changed: "Groceries" } },
-        loadFailed: { state: "loadFailed", model: { ...lists, lists: "none" } },
+        deleted: { state: "deleted", model: { lists: three.slice(1), changed: "Groceries" } },
+        loadFailed: { state: "loadFailed", model: { ...lists, lists: [] } },
       },
     },
     NewList: {
@@ -193,16 +198,16 @@ export default {
         loadFailed: { root: el("Screen", { ...back, title: bind("name") }, el("Message", { title: copy("one.loadFailed"), action: el("Button", { label: copy("shared.retry"), onPress: act("RELOAD") }) })) },
       },
       scenarios: {
-        loading: { state: "loading", model: { ...one, items: "none", count: "" } },
-        empty: { state: "ready", model: { ...one, items: "none", count: "" } },
+        loading: { state: "loading", model: { ...one, items: [], count: "" } },
+        empty: { state: "ready", model: { ...one, items: [], count: "" } },
         items: { state: "ready", model: one },
         adding: { state: "ready", model: { ...one, draft: "Butter", draftEmpty: false, adding: true } },
-        removed: { state: "removed", model: { ...one, items: "afterRemove", count: "3 items", changed: "Bread" } },
+        removed: { state: "removed", model: { ...one, items: groceries.filter((i) => i.title !== "Bread"), count: "3 items", changed: "Bread" } },
         addFailed: { state: "addFailed", model: { ...one, draft: "Butter", draftEmpty: false, changed: "Butter" } },
         confirmDelete: { state: "confirmDelete", model: one },
         deleting: { state: "confirmDelete", model: { ...one, deleting: true } },
         deleteFailed: { state: "deleteFailed", model: one },
-        loadFailed: { state: "loadFailed", model: { ...one, items: "none", count: "" } },
+        loadFailed: { state: "loadFailed", model: { ...one, items: [], count: "" } },
       },
     },
     EditItem: {

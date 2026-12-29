@@ -20,8 +20,3 @@ export const countOf = (n: number) => (n === 0 ? "" : n === 1 ? "1 item" : `${n}
 export const listRows = (lists: ItemList[]): ListsModel["lists"] => lists.map((l) => ({ id: l.id, title: l.name, detail: countOf(l.items.length) || "Empty" }));
 export const itemRows = (items: Item[]): OneListModel["items"] =>
   items.map((i) => ({ id: i.id, title: i.name, detail: i.quantity > 1 ? String(i.quantity) : "", removeLabel: `Remove ${i.name}` }));
-
-const groceries = startingLists[0]?.items ?? [];
-/** The samples that design/lists-app.ts names. */
-export const listSamples: Record<string, ListsModel["lists"]> = { none: [], three: listRows(startingLists), afterDelete: listRows(startingLists.slice(1)) };
-export const itemSamples: Record<string, OneListModel["items"]> = { none: [], four: itemRows(groceries), afterRemove: itemRows(groceries.filter((i) => i.name !== "Bread")) };
