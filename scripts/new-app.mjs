@@ -4,6 +4,7 @@
  * and a preview for a new app. With --name it asks nothing, for agents.
  */
 import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
@@ -121,6 +122,14 @@ function packageRoot(file) {
   throw new Error(`No package.json above ${file}.`);
 }
 
+/** The preview loads the kit's source, which needs the kit's own dependencies. */
+function requireInstalled(entry) {
+  for (const dep of ["react", "react-native"]) {
+    try { createRequire(entry).resolve(`${dep}/package.json`); }
+    catch { throw new Error(`Your kit cannot find ${dep}. Install its dependencies in ${packageRoot(entry)}, then try again.`); }
+  }
+}
+
 function run(what, command, args) {
   const r = spawnSync(command, args, { cwd: ROOT, encoding: "utf8" });
   if (r.status !== 0) throw new Error(`${what} failed.\n${`${r.stdout ?? ""}${r.stderr ?? ""}`.trim().split("\n").slice(-25).join("\n")}`);
@@ -136,6 +145,7 @@ export function createApp({ name, screens, kitPath, keepCurrent }, log = console
   const configFile = join(ROOT, "design.config.json");
   for (const p of [source, kitDir, previewDir]) if (existsSync(p)) throw new Error(`${relative(ROOT, p)} already exists. Pick another name.`);
   const entry = kitPath ? findEntry(kitPath) : null;
+  if (entry) requireInstalled(entry);
 
   const before = [configFile, join(ROOT, "pnpm-lock.yaml")].map((p) => [p, readFileSync(p, "utf8")]);
   const cli = join(ROOT, "packages/cli/dist/cli.js");
@@ -211,7 +221,7 @@ async function ask() {
   try {
     const name = await question("What is the app called? ", (a) => { slugOf(a); return a.trim(); });
     const screens = await question("Which screens does it start with? Separate with commas. (Home) ", screenNames);
-    const kitPath = await question("Do you have your own component kit? Give its path, or press Enter for a starter kit. ", (a) => { if (a.trim()) findEntry(a); return a.trim() || undefined; });
+    const kitPath = await question("Do you have your own component kit? Give its path, or press Enter for a starter kit. ", (a) => { if (a.trim()) requireInstalled(findEntry(a)); return a.trim() || undefined; });
     return { name, screens, kitPath };
   } finally { rl.close(); }
 }
