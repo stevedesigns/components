@@ -25,6 +25,9 @@ You can instead set the local `kitPath` in `design.config.json`. Avoid committin
 machine-specific paths. If a preview port is occupied, use `pnpm design --port 3027`.
 Stop the preview with Ctrl-C before starting it again.
 
+Your agent can also use this workspace through its MCP server, including
+starting the preview. See "MCP server" in the README for setup.
+
 ## Starting a new app
 
 Run `pnpm new-app`. It asks for the app's name, its first screens, and whether
