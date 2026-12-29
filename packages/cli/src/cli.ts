@@ -241,6 +241,7 @@ async function doctor(source: string | undefined, json: boolean): Promise<number
     for (const p of r.problems) process.stdout.write(`\n  ${p.path || r.source}\n    Problem: ${p.problem}\n    Fix: ${p.fix}\n`);
     if (!r.ok) process.stdout.write("\n");
   }
+  if (!json && reports.some((r) => !r.ok)) process.stdout.write("How to work through these: .agents/skills/find-missing-states/SKILL.md\n");
   return reports.some((r) => !r.ok) ? 1 : 0;
 }
 

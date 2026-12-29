@@ -26,9 +26,9 @@ const server = new McpServer(
   { name: "components", version: "0.0.0" },
   {
     instructions: `Design React Native screens and design systems as validated source, then generate code from it.
-Loop: get_workspace, then get_design and list_components/get_component to learn what exists, edit_design (or your own file tools) to change the source, check_design until ok, build_design, then list_scenarios for review links. When a design that apps use has changed, diff_design shows the version it needs.
+Loop: get_workspace, then get_design and list_components/get_component to learn what exists, edit_design (or your own file tools) to change the source, check_design until ok, doctor_design until it finds nothing, build_design, then list_scenarios for review links. When a design that apps use has changed, diff_design shows the version it needs.
 To improve this tool's own UI, read the self-dev guide and pass target "self" to the preview tools.
-Rules: edit the design source, never generated output. Use only components, props and values the kit reports. Every screen state needs a scenario. Fix validation issues at the path they name. Call get_guide before authoring a kind of thing for the first time.`,
+Rules: edit the design source, never generated output. Use only components, props and values the kit reports. Every screen state needs a scenario. Everything that loads, saves, removes or sends needs a state for when it fails, so read the missing-states guide before fixing what doctor_design finds. Fix validation issues at the path they name. Call get_guide before authoring a kind of thing for the first time.`,
   },
 );
 
@@ -98,6 +98,7 @@ server.registerTool("get_workspace", {
     root: ws.root,
     config: config ? { source: ws.rel(config.source), out: ws.rel(config.out), preview: ws.rel(config.preview) } : null,
     design,
+    allDesigns: ws.designs(),
     preview: { running: status.running, url: status.url },
   });
 });
@@ -242,14 +243,26 @@ server.registerTool("list_scenarios", {
 });
 
 server.registerTool("doctor_design", {
-  description: "List what a design still needs, such as states missing for when an action fails, each with its path and a fix. Run it after check_design passes, fix each one, and repeat until problems is empty. Not run_doctor, which checks this machine.",
-  inputSchema: { source: sourceArg },
+  description: "List what designs still need, such as states missing for when an action fails, each with its path and a fix. Use it when asked what is missing or wrong, and after changing a screen. Read the missing-states guide, fix each one, and repeat until problems is empty: adding moves can reveal more. Not run_doctor, which checks this machine.",
+  inputSchema: { source: z.string().optional().describe("Design source path, relative to the workspace. Defaults to every design in design/.") },
   annotations: READ,
 }, async ({ source }) => {
-  const { file, result } = await ws.validate(source);
-  if (!result.ok) return reply(verdict(file, result), true);
-  const problems = designProblems(result.designSystem);
-  return reply({ ok: problems.length === 0, source: ws.rel(file), problems });
+  const designs = [];
+  for (const path of source ? [source] : ws.designs()) {
+    try {
+      const { file, result } = await ws.validate(path);
+      const problems = result.ok
+        ? designProblems(result.designSystem)
+        : result.issues.map((i) => ({ path: i.path, problem: i.message, fix: "Fix this first. Other problems show once the design is valid." }));
+      designs.push({ source: ws.rel(file), ok: problems.length === 0, problems });
+    } catch (error) {
+      const problem = (error as Error).message;
+      // A shared helper is not a design. That only matters when it was asked for.
+      if (!source && problem.includes("must default-export")) continue;
+      designs.push({ source: path, ok: false, problems: [{ path: "", problem, fix: "Make the file load." }] });
+    }
+  }
+  return reply({ ok: designs.every((d) => d.ok), designs });
 });
 
 server.registerTool("get_flow", {
