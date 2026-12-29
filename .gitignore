@@ -15,4 +15,5 @@ pnpm-debug.log*
 .expo/
 examples/kit-preview/generated/
 examples/list-preview/generated/
+examples/lists-preview/generated/
 design/dist/

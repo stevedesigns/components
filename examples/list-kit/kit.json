@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packageName": "@example/list-kit",
   "entryFile": "src/index.tsx",
-  "extractedAt": "2026-12-29T17:09:12.129Z",
+  "extractedAt": "2026-12-29T18:53:13.289Z",
   "components": [
     {
       "name": "Screen",
@@ -35,6 +35,28 @@
           "required": false,
           "prop": {
             "kind": "node"
+          }
+        },
+        {
+          "name": "overlay",
+          "required": false,
+          "prop": {
+            "kind": "node"
+          }
+        },
+        {
+          "name": "backLabel",
+          "required": false,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "onBack",
+          "required": false,
+          "prop": {
+            "kind": "callback",
+            "params": "() => void"
           }
         },
         {
@@ -141,6 +163,18 @@
           "prop": {
             "kind": "boolean"
           }
+        },
+        {
+          "name": "variant",
+          "required": false,
+          "prop": {
+            "kind": "enum",
+            "values": [
+              "primary",
+              "quiet",
+              "danger"
+            ]
+          }
         }
       ],
       "inheritedPropCount": 0
@@ -174,6 +208,21 @@
         {
           "name": "onRemove",
           "required": true,
+          "prop": {
+            "kind": "callback",
+            "params": "(id: string) => void"
+          }
+        },
+        {
+          "name": "detail",
+          "required": false,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "onOpen",
+          "required": false,
           "prop": {
             "kind": "callback",
             "params": "(id: string) => void"
@@ -261,7 +310,7 @@
       "name": "Notice",
       "importSpecifier": "@example/list-kit",
       "sourceFile": "src/index.tsx",
-      "jsDoc": "The dark bar at the bottom: what just happened, and one thing to do about it.",
+      "jsDoc": "The dark bar at the bottom: what just happened, and at most one thing to do about it.",
       "props": [
         {
           "name": "message",
@@ -272,17 +321,241 @@
         },
         {
           "name": "actionLabel",
-          "required": true,
+          "required": false,
           "prop": {
             "kind": "string"
           }
         },
         {
           "name": "onAction",
+          "required": false,
+          "prop": {
+            "kind": "callback",
+            "params": "() => void"
+          }
+        }
+      ],
+      "inheritedPropCount": 0
+    },
+    {
+      "name": "LinkRow",
+      "importSpecifier": "@example/list-kit",
+      "sourceFile": "src/index.tsx",
+      "jsDoc": "A row that opens another screen.",
+      "props": [
+        {
+          "name": "id",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "title",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "detail",
+          "required": false,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "onOpen",
+          "required": true,
+          "prop": {
+            "kind": "callback",
+            "params": "(id: string) => void"
+          }
+        }
+      ],
+      "inheritedPropCount": 0
+    },
+    {
+      "name": "Form",
+      "importSpecifier": "@example/list-kit",
+      "sourceFile": "src/index.tsx",
+      "jsDoc": "Stacks fields, or a button over a quieter one.",
+      "props": [
+        {
+          "name": "children",
+          "required": false,
+          "prop": {
+            "kind": "node"
+          }
+        }
+      ],
+      "inheritedPropCount": 0
+    },
+    {
+      "name": "FormField",
+      "importSpecifier": "@example/list-kit",
+      "sourceFile": "src/index.tsx",
+      "props": [
+        {
+          "name": "label",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "value",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "onChangeText",
+          "required": true,
+          "prop": {
+            "kind": "callback",
+            "params": "(value: string) => void"
+          }
+        },
+        {
+          "name": "invalid",
+          "required": false,
+          "prop": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "prop": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "name": "multiline",
+          "required": false,
+          "prop": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "inheritedPropCount": 0
+    },
+    {
+      "name": "Stepper",
+      "importSpecifier": "@example/list-kit",
+      "sourceFile": "src/index.tsx",
+      "props": [
+        {
+          "name": "label",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "value",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "lessLabel",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "moreLabel",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "onLess",
           "required": true,
           "prop": {
             "kind": "callback",
             "params": "() => void"
+          }
+        },
+        {
+          "name": "onMore",
+          "required": true,
+          "prop": {
+            "kind": "callback",
+            "params": "() => void"
+          }
+        },
+        {
+          "name": "atMinimum",
+          "required": false,
+          "prop": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "inheritedPropCount": 0
+    },
+    {
+      "name": "ConfirmSheet",
+      "importSpecifier": "@example/list-kit",
+      "sourceFile": "src/index.tsx",
+      "jsDoc": "Asks before something that removes a lot. Tapping outside cancels.",
+      "props": [
+        {
+          "name": "title",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "description",
+          "required": false,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "confirmLabel",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "cancelLabel",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "onConfirm",
+          "required": true,
+          "prop": {
+            "kind": "callback",
+            "params": "() => void"
+          }
+        },
+        {
+          "name": "onCancel",
+          "required": true,
+          "prop": {
+            "kind": "callback",
+            "params": "() => void"
+          }
+        },
+        {
+          "name": "loading",
+          "required": false,
+          "prop": {
+            "kind": "boolean"
           }
         }
       ],
