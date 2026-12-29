@@ -77,6 +77,30 @@ describe("typed row field expressions", () => {
   });
 });
 
+describe("moves", () => {
+  const check = (moves: Record<string, unknown>) => validateKitScreens(ds({
+    Home: {
+      model: {}, actions: { GO: null },
+      states: { ready: { root: { c: "Button", props: { label: "Go", onPress: { action: "GO" } } } } },
+      scenarios: { a: { state: "ready", model: {} } }, ...moves,
+    },
+    Next: { model: {}, actions: {}, states: { done: { root: { c: "Text", props: { children: "x" } } } }, scenarios: { a: { state: "done", model: {} } } },
+  } as DesignSystem["screens"]), KIT);
+
+  it("accepts screens, states and conditions", () => {
+    expect(check({ on: { GO: ["Next", { to: "Next.done", when: "saved" }] }, after: { ready: "Home.ready" } })).toEqual([]);
+  });
+  it.each([
+    [{ on: { NOPE: "Next" } }, "screens.Home.on.NOPE", "Unknown action"],
+    [{ after: { nope: "Next" } }, "screens.Home.after.nope", "Unknown state"],
+    [{ on: { GO: "Gone" } }, "screens.Home.on.GO", "unknown screen 'Gone'"],
+    [{ on: { GO: "Next.gone" } }, "screens.Home.on.GO", "States of Next: done"],
+    [{ on: { GO: "Home" } }, "screens.Home.on.GO", "this same screen"],
+  ])("rejects %j", (moves, path, message) => {
+    expect(check(moves)).toEqual([{ path, message: expect.stringContaining(message) }]);
+  });
+});
+
 describe("scenario list data", () => {
   const check = (model: Record<string, unknown>) => {
     const result = validateDesignSystem(ds({ Home: {

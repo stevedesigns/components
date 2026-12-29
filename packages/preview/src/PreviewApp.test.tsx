@@ -365,3 +365,28 @@ describe('PreviewApp navigation', () => {
     expect(getText()).toContain('amount');
   });
 });
+
+describe('Flow page', () => {
+  const flow = {
+    screens: [{ name: 'A', states: ['ready', 'x', 'y'], unmapped: ['TYPE'] }, { name: 'B', states: ['ready'], unmapped: [] }],
+    moves: [
+      ...['ready', 'x', 'y'].map((state) => ({ from: { screen: 'A', state }, action: 'OPEN_B', to: { screen: 'B' } })),
+      { from: { screen: 'A', state: 'ready' }, action: 'SAVE', to: { screen: 'A', state: 'x' }, when: 'offline' },
+      { from: { screen: 'B', state: 'ready' }, action: 'BACK', to: { screen: 'A' } },
+    ],
+  };
+  const flowScenarios: Scenario[] = [{ screen: 'A', scenario: 'offline', state: 'x', model: {} }];
+  const app = (path: string) => React.createElement(PreviewApp, { scenarios: flowScenarios, flow, initialPath: path, renderScreen: ({ state }) => React.createElement('div', null, `rendered ${state}`) });
+
+  it('maps the screens, opens one, then opens a state', () => {
+    const view = render(app('/flow/all'));
+    expect(view.getText()).toContain('open b');
+    expect(view.getText()).toContain('A, no move set: type');
+    expect(view.getText()).not.toContain('offline');
+    view.click('[accessibilitylabel="Show screen A"]');
+    expect(view.getText()).toContain('save (offline)');
+    expect(view.getText()).toContain('from ready, x, y');
+    view.click('[accessibilitylabel="Open state x"]');
+    expect(view.getText()).toContain('rendered x');
+  });
+});

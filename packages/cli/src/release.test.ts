@@ -54,6 +54,7 @@ describe("what counts as breaking", () => {
     ["removed screen", (d) => { d.screens = {}; }, "breaking", "screens.Home"],
     ["added color", (d) => { d.colors = [...d.colors, { name: "brandNew", light: "#FFFFFF" }]; }, "feature", "tokens.colors.brandNew"],
     ["changed color", (d) => { d.colors = d.colors.map((c: any, i: number) => (i ? c : { ...c, light: "#123456" })); }, "fix", "output"],
+    ["added move", (d) => { d.screens.Home.on = { OPEN: "Home.ready" }; }, "feature", "screens.Home.moves.OPEN"],
     ["renamed package", (d) => { d.metadata.packageName = "@x/y"; }, "breaking", "packageName"],
   ])("%s", (_name, edit, level, path) => {
     const changes = diff(edit);

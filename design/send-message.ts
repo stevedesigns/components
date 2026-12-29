@@ -16,7 +16,7 @@ const errorState = {
 export default {
   metadata: {
     name: "Send Message",
-    version: "0.1.0",
+    version: "0.1.1",
     packageName: "@example/message-screens",
     description: "Example screens built from a host app's component kit.",
   },
@@ -36,6 +36,12 @@ export default {
     MessageCompose: {
       model: { recipientName: "string", body: "string", bodyEmpty: "boolean", busy: "boolean" },
       actions: { BACK: null, SEND: null, UPDATE_BODY: "string" },
+      on: {
+        SEND: [
+          { to: "MessageCompose.ready", when: "sent" },
+          { to: "MessageCompose.errorNetwork", when: "no connection" },
+        ],
+      },
       states: {
         ready: {
           root: {

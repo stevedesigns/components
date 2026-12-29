@@ -124,7 +124,7 @@ describe("generatePreviewModule", () => {
 
   it("imports RenderScreenArgs from @components/preview", () => {
     const src = generatePreviewModule(screens);
-    expect(src).toContain('import type { RenderScreenArgs } from "@components/preview";');
+    expect(src).toContain('import type { FlowGraph, RenderScreenArgs } from "@components/preview";');
   });
 
   it("re-exports scenarios", () => {
