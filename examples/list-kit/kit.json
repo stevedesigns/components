@@ -1,0 +1,292 @@
+{
+  "schemaVersion": 1,
+  "packageName": "@example/list-kit",
+  "entryFile": "src/index.tsx",
+  "extractedAt": "2026-12-29T17:09:12.129Z",
+  "components": [
+    {
+      "name": "Screen",
+      "importSpecifier": "@example/list-kit",
+      "sourceFile": "src/index.tsx",
+      "props": [
+        {
+          "name": "title",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "detail",
+          "required": false,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "top",
+          "required": false,
+          "prop": {
+            "kind": "node"
+          }
+        },
+        {
+          "name": "footer",
+          "required": false,
+          "prop": {
+            "kind": "node"
+          }
+        },
+        {
+          "name": "children",
+          "required": false,
+          "prop": {
+            "kind": "node"
+          }
+        }
+      ],
+      "inheritedPropCount": 0
+    },
+    {
+      "name": "Inline",
+      "importSpecifier": "@example/list-kit",
+      "sourceFile": "src/index.tsx",
+      "jsDoc": "Puts a field and its button on one line.",
+      "props": [
+        {
+          "name": "children",
+          "required": false,
+          "prop": {
+            "kind": "node"
+          }
+        }
+      ],
+      "inheritedPropCount": 0
+    },
+    {
+      "name": "TextField",
+      "importSpecifier": "@example/list-kit",
+      "sourceFile": "src/index.tsx",
+      "props": [
+        {
+          "name": "label",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "value",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "onChangeText",
+          "required": true,
+          "prop": {
+            "kind": "callback",
+            "params": "(value: string) => void"
+          }
+        },
+        {
+          "name": "onSubmit",
+          "required": false,
+          "prop": {
+            "kind": "callback",
+            "params": "() => void"
+          }
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "prop": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "inheritedPropCount": 0
+    },
+    {
+      "name": "Button",
+      "importSpecifier": "@example/list-kit",
+      "sourceFile": "src/index.tsx",
+      "props": [
+        {
+          "name": "label",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "onPress",
+          "required": true,
+          "prop": {
+            "kind": "callback",
+            "params": "() => void"
+          }
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "prop": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "name": "loading",
+          "required": false,
+          "prop": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "inheritedPropCount": 0
+    },
+    {
+      "name": "ListRow",
+      "importSpecifier": "@example/list-kit",
+      "sourceFile": "src/index.tsx",
+      "props": [
+        {
+          "name": "id",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "title",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "removeLabel",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "onRemove",
+          "required": true,
+          "prop": {
+            "kind": "callback",
+            "params": "(id: string) => void"
+          }
+        }
+      ],
+      "inheritedPropCount": 0
+    },
+    {
+      "name": "LoadingRows",
+      "importSpecifier": "@example/list-kit",
+      "sourceFile": "src/index.tsx",
+      "jsDoc": "Gray stand-ins for the list the first time it loads.",
+      "props": [
+        {
+          "name": "label",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        }
+      ],
+      "inheritedPropCount": 0
+    },
+    {
+      "name": "Message",
+      "importSpecifier": "@example/list-kit",
+      "sourceFile": "src/index.tsx",
+      "props": [
+        {
+          "name": "title",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "description",
+          "required": false,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "action",
+          "required": false,
+          "prop": {
+            "kind": "node"
+          }
+        }
+      ],
+      "inheritedPropCount": 0
+    },
+    {
+      "name": "List",
+      "importSpecifier": "@example/list-kit",
+      "sourceFile": "src/index.tsx",
+      "jsDoc": "The rows, or the empty message when there are none.",
+      "props": [
+        {
+          "name": "emptyTitle",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "emptyDescription",
+          "required": false,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "children",
+          "required": false,
+          "prop": {
+            "kind": "node"
+          }
+        }
+      ],
+      "inheritedPropCount": 0
+    },
+    {
+      "name": "Notice",
+      "importSpecifier": "@example/list-kit",
+      "sourceFile": "src/index.tsx",
+      "jsDoc": "The dark bar at the bottom: what just happened, and one thing to do about it.",
+      "props": [
+        {
+          "name": "message",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "actionLabel",
+          "required": true,
+          "prop": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "onAction",
+          "required": true,
+          "prop": {
+            "kind": "callback",
+            "params": "() => void"
+          }
+        }
+      ],
+      "inheritedPropCount": 0
+    }
+  ]
+}

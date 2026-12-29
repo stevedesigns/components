@@ -1,0 +1,1 @@
+{ "extends": "expo/tsconfig.base", "compilerOptions": { "strict": true }, "include": ["App.tsx", "WorkingList.tsx", "samples.ts", "index.ts", "generated"] }
