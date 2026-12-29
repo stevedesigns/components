@@ -94,7 +94,7 @@ export function designProblems(design: DesignSystem): DesignProblem[] {
       return actions.length === 0 ? [] : [{
         path: `screens.${name}.on`,
         problem: "No moves, so missing failure states can't be found yet.",
-        fix: `Say where each of these leads, including when it fails: ${actions.join(", ")}. Put states that move on by themselves, such as loading, in 'after'.`,
+        fix: `Say where each of these leads, and where it leads when it fails: ${actions.join(", ")}. Put states that move on by themselves, such as loading, in 'after'. Where no failure is designed, leave it out. Then run doctor again: it can only find missing failure states once the moves are in.`,
       }];
     });
   }
@@ -108,7 +108,7 @@ export function designProblems(design: DesignSystem): DesignProblem[] {
     return {
       path: `screens.${name}.${group}.${key}`,
       problem: now ? `Only leads to ${now}. Nothing is designed for when it fails.` : "No move set, and nothing is designed for when it fails.",
-      fix: `Add a state for the failure and a second outcome: ${key}: [${JSON.stringify(now ?? `${name}.${Object.keys(spec.states)[0]}`)}, { to: ${JSON.stringify(failed)}, when: "it fails" }]. If it never loads, saves or sends anything, add ${JSON.stringify(key)} to screens.${name}.cantFail instead.`,
+      fix: `Add a state for the failure and a second outcome: ${key}: [${JSON.stringify(now ?? `${name}.${Object.keys(spec.states)[0]}`)}, { to: ${JSON.stringify(failed)}, when: "it fails" }]. Only if it never loads, saves, removes or sends anything, add ${JSON.stringify(key)} to screens.${name}.cantFail instead.`,
     };
   }));
 }

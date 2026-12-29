@@ -58,6 +58,19 @@ export class Workspace {
     return file;
   }
 
+  /** Every design in design/, plus the configured one. Kit manifests and shared helpers there are not designs. */
+  designs(): string[] {
+    const dir = join(this.root, "design");
+    const files = existsSync(dir) ? readdirSync(dir).filter((f) => SOURCE_FILE.test(f) && !f.endsWith(".d.ts")).map((f) => join(dir, f)) : [];
+    const found = files.filter((file) => {
+      const text = readFileSync(file, "utf8");
+      return /\bmetadata\b/.test(text) && (file.endsWith(".json") || text.includes("export default"));
+    });
+    const configured = this.config()?.source;
+    if (configured && existsSync(configured)) found.push(configured);
+    return [...new Set(found.map((f) => this.rel(f)))].sort();
+  }
+
   /** Source files an agent may write: design/ and the configured source's directory, never generated output. */
   editableFile(input: string): string {
     const file = this.path(input);
