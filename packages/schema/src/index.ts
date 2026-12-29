@@ -853,6 +853,8 @@ export const kitScreenSpecSchema = z.object({
   on: z.record(z.string(), kitScreenMovesSchema).optional(),
   /** Moves out of a state that need no tap, such as loading to ready. */
   after: z.record(z.string(), kitScreenMovesSchema).optional(),
+  /** Actions, and states in `after`, that need no design for failing because nothing can go wrong. */
+  cantFail: z.array(z.string().min(1)).optional(),
 });
 
 export const packageNameSchema = z

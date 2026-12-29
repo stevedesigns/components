@@ -616,8 +616,11 @@ function IndexPage({
   colorScheme,
   onThemeChange,
   hasFlow,
+  gaps,
 }: {
   hasFlow: boolean;
+  /** Actions with no design for when they fail. */
+  gaps: number;
   colorScheme: 'light' | 'dark';
   scenarios: Scenario[];
   navigate: (screen: string, scenario: string) => void;
@@ -654,6 +657,12 @@ function IndexPage({
           </Pressable>
         )}
       </View>
+
+      {gaps > 0 && (
+        <Pressable accessibilityRole="button" onPress={() => navigate('flow', 'all')} style={styles.gaps}>
+          <Text style={styles.gapsText}>{gaps === 1 ? '1 thing has' : `${gaps} things have`} no design for when {gaps === 1 ? 'it fails' : 'they fail'}. See which ›</Text>
+        </Pressable>
+      )}
 
       {Array.from(grouped.entries()).map(([screen, items]) => (
         <View key={screen} style={styles.screenSection}>
@@ -781,6 +790,7 @@ export function PreviewApp({
             supportsThemeToggle={supportsThemeToggle}
             colorScheme={colorScheme}
             onThemeChange={changeTheme}
+            gaps={flow?.screens.reduce((n, s) => n + (s.noFailure?.length ?? 0), 0) ?? 0}
             hasFlow={flow !== undefined}
           />
         )}
@@ -815,6 +825,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   themeBtnText: { fontSize: 13 },
+  gaps: { marginHorizontal: 16, marginTop: 8, padding: 12, borderRadius: 10, backgroundColor: '#FFF4D6' },
+  gapsText: { fontSize: 14, color: '#6B4A00' },
   screenSection: {
     marginTop: 16,
     marginHorizontal: 16,

@@ -8,7 +8,7 @@
  * Rail 5: copy keys exist; vars match placeholders; copy passes copyRules.
  * Rail 6: every action used by at least one state; every used action declared.
  * Rail 7: every state has a scenario; every scenario names a real state; scenario model complete/typed.
- * Rail 8: moves (on/after) start from a real action or state and lead to a real screen or state.
+ * Rail 8: moves (on/after) start from a real action or state and lead to a real screen or state. cantFail names real ones.
  */
 
 import type {
@@ -180,6 +180,10 @@ function validateMoves(
   };
   check("on", "action", Object.keys(spec.actions));
   check("after", "state", Object.keys(spec.states));
+  const known = [...Object.keys(spec.actions), ...Object.keys(spec.states)];
+  for (const [i, name] of (spec.cantFail ?? []).entries()) {
+    if (!known.includes(name)) issues.push({ path: `${basePath}.cantFail.${i}`, message: `Unknown action or state '${name}'. Known: ${known.join(", ")}.` });
+  }
   return issues;
 }
 

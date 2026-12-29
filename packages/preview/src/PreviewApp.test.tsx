@@ -368,7 +368,7 @@ describe('PreviewApp navigation', () => {
 
 describe('Flow page', () => {
   const flow = {
-    screens: [{ name: 'A', states: ['ready', 'x', 'y'], unmapped: ['TYPE'] }, { name: 'B', states: ['ready'], unmapped: [] }],
+    screens: [{ name: 'A', states: ['ready', 'x', 'y'], unmapped: ['TYPE'], noFailure: ['OPEN_B'] }, { name: 'B', states: ['ready'], unmapped: [] }],
     moves: [
       ...['ready', 'x', 'y'].map((state) => ({ from: { screen: 'A', state }, action: 'OPEN_B', to: { screen: 'B' } })),
       { from: { screen: 'A', state: 'ready' }, action: 'SAVE', to: { screen: 'A', state: 'x' }, when: 'offline' },
@@ -377,6 +377,13 @@ describe('Flow page', () => {
   };
   const flowScenarios: Scenario[] = [{ screen: 'A', scenario: 'offline', state: 'x', model: {} }];
   const app = (path: string) => React.createElement(PreviewApp, { scenarios: flowScenarios, flow, initialPath: path, renderScreen: ({ state }) => React.createElement('div', null, `rendered ${state}`) });
+
+  it('says what has no design for failing, and leads to the list', () => {
+    const view = render(app('/'));
+    expect(view.getText()).toContain('1 thing has no design for when it fails');
+    view.click('[accessibilitylabel="Show flow"]');
+    expect(view.getText()).toContain('A: no design for when these fail');
+  });
 
   it('maps the screens, opens one, then opens a state', () => {
     const view = render(app('/flow/all'));

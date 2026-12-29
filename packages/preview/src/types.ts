@@ -40,6 +40,6 @@ export interface FlowMove {
 
 /** The generated `flow` export of src/preview.tsx. */
 export interface FlowGraph {
-  screens: { name: string; states: string[]; unmapped: string[] }[];
+  screens: { name: string; states: string[]; unmapped: string[]; /** Missing in builds from before this check. */ noFailure?: string[] }[];
   moves: FlowMove[];
 }

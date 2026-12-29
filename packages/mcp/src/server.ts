@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { flowMermaid, generateDesignSystemPackage } from "@components/compiler";
+import { designProblems, failureWarning, flowMermaid, generateDesignSystemPackage } from "@components/compiler";
 import { checkCopy, fixMessages, flattenMessages, type CopyRules } from "@components/copy";
 import type { KitManifest, KitProp } from "@components/kit";
 import { designSystemSchema, starterDesignSystem, type DesignSystem } from "@components/schema";
@@ -56,9 +56,14 @@ function summary(ds: DesignSystem) {
   };
 }
 
+const warningOf = (design: DesignSystem) => {
+  const warning = failureWarning(design);
+  return warning ? { warning } : {};
+};
+
 const verdict = (file: string, result: ValidationResult) =>
   result.ok
-    ? { ok: true, source: ws.rel(file), summary: summary(result.designSystem) }
+    ? { ok: true, source: ws.rel(file), summary: summary(result.designSystem), ...warningOf(result.designSystem) }
     : { ok: false, source: ws.rel(file), issues: result.issues };
 
 function propType({ prop }: KitProp): string {
@@ -236,6 +241,17 @@ server.registerTool("list_scenarios", {
   });
 });
 
+server.registerTool("doctor_design", {
+  description: "List what a design still needs, such as states missing for when an action fails, each with its path and a fix. Run it after check_design passes, fix each one, and repeat until problems is empty. Not run_doctor, which checks this machine.",
+  inputSchema: { source: sourceArg },
+  annotations: READ,
+}, async ({ source }) => {
+  const { file, result } = await ws.validate(source);
+  if (!result.ok) return reply(verdict(file, result), true);
+  const problems = designProblems(result.designSystem);
+  return reply({ ok: problems.length === 0, source: ws.rel(file), problems });
+});
+
 server.registerTool("get_flow", {
   description: "Show how screens connect, as Mermaid state diagrams. Empty when the design declares no moves (a screen's on and after).",
   inputSchema: { source: sourceArg },
@@ -271,6 +287,7 @@ server.registerTool("release_design", {
     version,
     previous: status.released,
     changes: status.changes,
+    ...warningOf(result.designSystem),
     ...(status.released !== version ? { commit: [file, paths.snapshot, paths.changelog].map((p) => ws.rel(p)) } : {}),
   });
 });
