@@ -1,13 +1,8 @@
-import { PreviewApp, type RenderScreenArgs } from "@components/preview";
+import { PreviewApp } from "@components/preview";
 import { useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 import { renderScreen, scenarios } from "./generated/src/preview";
-import { samples } from "./samples";
 import { WorkingList } from "./WorkingList";
-
-/** Scenarios name a sample list; the screen wants the items. */
-const withItems = (args: RenderScreenArgs) =>
-  renderScreen({ ...args, model: { ...args.model, items: samples[String(args.model.items)] ?? [] } });
 
 export default function App() {
   const [working, setWorking] = useState(false);
@@ -27,7 +22,7 @@ export default function App() {
       {working ? (
         <View style={{ flex: 1, width: "100%", maxWidth: 390, alignSelf: "center" }}><WorkingList /></View>
       ) : (
-        <PreviewApp actionFieldMap={{ MyList: { onType: "draft" } }} initialPath={initialPath} renderScreen={withItems} scenarios={scenarios} />
+        <PreviewApp actionFieldMap={{ MyList: { onType: "draft" } }} initialPath={initialPath} renderScreen={renderScreen} scenarios={scenarios} />
       )}
     </View>
   );

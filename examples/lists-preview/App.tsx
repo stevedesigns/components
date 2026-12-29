@@ -1,16 +1,8 @@
-import { PreviewApp, type RenderScreenArgs } from "@components/preview";
+import { PreviewApp } from "@components/preview";
 import { useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 import { renderScreen, scenarios } from "./generated/src/preview";
-import { itemSamples, listSamples } from "./samples";
 import { WorkingApp } from "./WorkingApp";
-
-/** Scenarios name a sample list; the screens want what is in it. */
-const withSamples = (args: RenderScreenArgs) =>
-  renderScreen({
-    ...args,
-    model: { ...args.model, lists: listSamples[String(args.model.lists)] ?? [], items: itemSamples[String(args.model.items)] ?? [] },
-  });
 
 /** Lets you type in the state tabs too. */
 const typedFields = { NewList: { onTypeName: "name" }, OneList: { onType: "draft" }, EditItem: { onTypeName: "name", onTypeNote: "note" } };
@@ -33,7 +25,7 @@ export default function App() {
       {working ? (
         <View style={{ flex: 1, width: "100%", maxWidth: 390, overflow: "hidden", alignSelf: "center" }}><WorkingApp /></View>
       ) : (
-        <PreviewApp actionFieldMap={typedFields} initialPath={initialPath} renderScreen={withSamples} scenarios={scenarios} />
+        <PreviewApp actionFieldMap={typedFields} initialPath={initialPath} renderScreen={renderScreen} scenarios={scenarios} />
       )}
     </View>
   );
