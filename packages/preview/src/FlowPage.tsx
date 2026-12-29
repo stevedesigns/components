@@ -116,6 +116,12 @@ export function FlowPage({
           </ScrollView>
         )}
         <View style={styles.notes}>
+          {shown.filter((s) => s.noFailure?.length).map((s) => (
+            <View key={s.name} style={styles.gap}>
+              <Text style={styles.gapTitle}>{s.name}: no design for when these fail</Text>
+              <Text style={styles.rowText}>{s.noFailure!.map(actionWords).join(', ')}</Text>
+            </View>
+          ))}
           {rows.map((r) => (
             <View key={`${r.text}>${r.to}`} style={styles.row}>
               <Text style={styles.rowText}>{r.text} → {r.to}</Text>
@@ -154,6 +160,8 @@ const styles = StyleSheet.create({
   label: { position: 'absolute', alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
   labelText: { fontSize: 11, lineHeight: 16, color: '#3b4250' },
   notes: { paddingHorizontal: 16, gap: 10 },
+  gap: { gap: 2, padding: 12, borderRadius: 8, backgroundColor: '#FFF4D6' },
+  gapTitle: { fontSize: 13, fontWeight: '600', color: '#6B4A00' },
   row: { gap: 1 },
   rowText: { fontSize: 13, color: '#17181C' },
   rowFrom: { fontSize: 12, color: '#6C717C' },

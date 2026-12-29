@@ -89,6 +89,12 @@ examples/demo         Realistic settings-screen app consuming the package
 All example apps run on iOS, Android, and web (`react-native-web`) from one
 codebase. New to the repo as a designer? Start with [the designer guide](docs/DESIGNER.md).
 
+## Improving the tool with itself
+
+`pnpm design:self` opens the workbench, the tool's own UI, and rebuilds it when
+you edit its design (`design/tool.json`), the starter system or the generator.
+See [docs/SELF-DEV.md](docs/SELF-DEV.md).
+
 ## MCP server
 
 Agents can use the workspace through MCP instead of learning the CLI. Clients
@@ -110,7 +116,7 @@ needs it.
 | Release | `diff_design`, `release_design` |
 | Kit | `list_components`, `get_component`, `extract_kit` |
 | Copy | `check_copy` |
-| Review | `list_scenarios`, `get_flow`, `start_preview`, `preview_status`, `stop_preview`, `run_doctor` |
+| Review | `list_scenarios`, `doctor_design`, `get_flow`, `start_preview`, `preview_status`, `stop_preview`, `run_doctor` |
 | Host screens | `generate_screens` |
 
 Writes stay inside the workspace, and a build only replaces a directory that an
@@ -124,6 +130,7 @@ pnpm check         # typecheck all packages
 pnpm test          # vitest suites
 pnpm build         # build all packages
 pnpm new-app       # set up a design, kit and preview for a new app
+pnpm ds doctor     # list what each design still needs, such as missing failure states
 pnpm ds ...        # run the CLI (init | check | build)
 pnpm ds flow X     # print design X's state diagram as Mermaid
 pnpm ds diff       # what changed since each design's last release, and the version it needs

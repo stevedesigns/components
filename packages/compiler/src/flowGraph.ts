@@ -10,7 +10,7 @@ export type FlowMove = {
   when?: string;
 };
 export type FlowGraph = {
-  screens: { name: string; states: string[]; /** Taps with no move set. */ unmapped: string[] }[];
+  screens: { name: string; states: string[]; /** Taps with no move set. */ unmapped: string[]; /** Actions and states with no design for when they fail. */ noFailure: string[] }[];
   moves: FlowMove[];
 };
 
@@ -36,6 +36,83 @@ function targets(target: Target): { to: FlowMove["to"]; when?: string }[] {
   });
 }
 
+/** Actions that only pass on typed text: a value callback beside the field it fills. */
+function typingIn(value: unknown, out = new Set<string>()): Set<string> {
+  if (Array.isArray(value)) for (const v of value) typingIn(v, out);
+  else if (value !== null && typeof value === "object" && !("each" in value)) {
+    const props = Object.values(value) as { bind?: string; action?: string; withValue?: boolean }[];
+    if (props.some((p) => p?.bind)) for (const p of props) if (p?.action && p.withValue) out.add(p.action);
+    for (const v of props) typingIn(v, out);
+  }
+  return out;
+}
+
+const typing = (spec: KitScreenSpec) => Object.values(spec.states).flatMap(({ root }) => [...typingIn(root)]);
+
+/**
+ * Everything that has one outcome at most, so nothing shows what happens when
+ * it fails. The tool cannot know what reaches a server, so it asks about all of
+ * them and `cantFail` is the answer for the rest.
+ */
+function withoutFailure(spec: KitScreenSpec, screens: NonNullable<DesignSystem["screens"]>): string[] {
+  const settled = new Set([...(spec.cantFail ?? []), ...typing(spec)]);
+  const branches = (t: Target | undefined) => Array.isArray(t) && t.length > 1;
+  // Moving into a state such as loading is covered when that state has a failure.
+  const covered = (t: Target | undefined) => t !== undefined && targets(t).every(({ to }) => to.state !== undefined && branches(screens[to.screen]?.after?.[to.state]));
+  return [
+    ...Object.keys(spec.actions).filter((a) => !branches(spec.on?.[a]) && !covered(spec.on?.[a])),
+    ...Object.keys(spec.after ?? {}).filter((s) => !branches(spec.after![s]) && !covered(spec.after![s])),
+  ].filter((name) => !settled.has(name));
+}
+
+/** What to tell the designer about missing failure designs, or null when there is nothing to say. */
+export function failureWarning(design: DesignSystem): string | null {
+  const { screens, moves } = flowGraph(design.screens ?? {});
+  if (screens.length === 0) return null;
+  if (moves.length === 0) return "Warning: no moves yet, so missing failure designs can't be found. Run 'pnpm ds doctor' for what to add.";
+  const gaps = screens.filter((s) => s.noFailure.length > 0);
+  if (gaps.length === 0) return null;
+  return [
+    "Warning: nothing is designed for when these fail:",
+    ...gaps.map((s) => `  ${s.name}: ${s.noFailure.join(", ")}`),
+    "Run 'pnpm ds doctor' for how to fix each one.",
+  ].join("\n");
+}
+
+export type DesignProblem = { path: string; problem: string; fix: string };
+
+const camel = (name: string) => name.toLowerCase().replace(/_(\w)/g, (_, c: string) => c.toUpperCase());
+
+/** Every missing failure design in a valid design, each with its own fix. For `ds doctor`. */
+export function designProblems(design: DesignSystem): DesignProblem[] {
+  const screens = design.screens ?? {};
+  const graph = flowGraph(screens);
+  if (graph.moves.length === 0) {
+    return Object.entries(screens).flatMap(([name, spec]) => {
+      const typed = typing(spec);
+      const actions = Object.keys(spec.actions).filter((a) => !typed.includes(a));
+      return actions.length === 0 ? [] : [{
+        path: `screens.${name}.on`,
+        problem: "No moves, so missing failure states can't be found yet.",
+        fix: `Say where each of these leads, including when it fails: ${actions.join(", ")}. Put states that move on by themselves, such as loading, in 'after'.`,
+      }];
+    });
+  }
+  return graph.screens.flatMap(({ name, noFailure }) => noFailure.map((key) => {
+    const spec = screens[name]!;
+    const group = Object.hasOwn(spec.actions, key) ? "on" : "after";
+    const move = spec[group]?.[key];
+    const to = move === undefined ? undefined : targets(move)[0]!.to;
+    const now = to && [to.screen, to.state].filter(Boolean).join(".");
+    const failed = `${name}.${camel(key)}Failed`;
+    return {
+      path: `screens.${name}.${group}.${key}`,
+      problem: now ? `Only leads to ${now}. Nothing is designed for when it fails.` : "No move set, and nothing is designed for when it fails.",
+      fix: `Add a state for the failure and a second outcome: ${key}: [${JSON.stringify(now ?? `${name}.${Object.keys(spec.states)[0]}`)}, { to: ${JSON.stringify(failed)}, when: "it fails" }]. If it never loads, saves or sends anything, add ${JSON.stringify(key)} to screens.${name}.cantFail instead.`,
+    };
+  }));
+}
+
 export function flowGraph(screens: NonNullable<DesignSystem["screens"]>): FlowGraph {
   const moves: FlowMove[] = [];
   for (const [screen, spec] of Object.entries(screens)) {
@@ -52,6 +129,7 @@ export function flowGraph(screens: NonNullable<DesignSystem["screens"]>): FlowGr
       name,
       states: Object.keys(spec.states),
       unmapped: Object.keys(spec.actions).filter((a) => !spec.on?.[a]),
+      noFailure: moves.length > 0 ? withoutFailure(spec, screens) : [],
     })),
     moves,
   };

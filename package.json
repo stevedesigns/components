@@ -14,7 +14,7 @@
     "test": "pnpm -r --sort --if-present test && pnpm test:designer",
     "clean": "pnpm -r --sort --if-present clean",
     "ds": "pnpm --silent --filter @components/cli build && node packages/cli/dist/cli.js",
-    "preview": "pnpm ds build && pnpm --filter gallery exec expo start --go",
+    "preview": "pnpm design:self --build && pnpm --filter gallery exec expo start --go",
     "preview:demo": "pnpm ds build && pnpm --filter demo exec expo start --go",
     "preview:list": "pnpm ds build design/list-app.ts --out examples/list-preview/generated && pnpm --filter list-preview exec expo start --web",
     "ios:list": "pnpm ds build design/list-app.ts --out examples/list-preview/generated && pnpm --filter list-preview exec expo start --go --ios",
@@ -22,6 +22,7 @@
     "ios:lists": "pnpm ds build design/lists-app.ts --out examples/lists-preview/generated && pnpm --filter lists-preview exec expo start --go --ios",
     "new-app": "node scripts/new-app.mjs",
     "design": "node scripts/designer.mjs",
+    "design:self": "node scripts/designer.mjs --self",
     "design:doctor": "node scripts/designer.mjs --check",
     "test:designer": "vitest run scripts"
   },

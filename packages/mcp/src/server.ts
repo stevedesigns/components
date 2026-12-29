@@ -7,25 +7,27 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { flowMermaid, generateDesignSystemPackage } from "@components/compiler";
+import { designProblems, failureWarning, flowMermaid, generateDesignSystemPackage } from "@components/compiler";
 import { checkCopy, fixMessages, flattenMessages, type CopyRules } from "@components/copy";
 import type { KitManifest, KitProp } from "@components/kit";
 import { designSystemSchema, starterDesignSystem, type DesignSystem } from "@components/schema";
 import { release, releasePaths, statusOf } from "@components/cli/src/release.js";
 import type { ValidationResult } from "@components/validator";
 import { z } from "zod";
-import { DEFAULT_PORT, Preview } from "./preview.js";
+import { Preview, targets, type Target } from "./preview.js";
 import { guideAbout, guideTopics, jsonSchema, readGuide, schemaNames } from "./reference.js";
 import { runWorker, Workspace } from "./workspace.js";
 
 const ws = new Workspace(process.env.COMPONENTS_WORKSPACE ?? process.cwd());
-const preview = new Preview(ws);
+const previews = { design: new Preview(ws, "design"), self: new Preview(ws, "self") };
+const preview = previews.design;
 
 const server = new McpServer(
   { name: "components", version: "0.0.0" },
   {
     instructions: `Design React Native screens and design systems as validated source, then generate code from it.
 Loop: get_workspace, then get_design and list_components/get_component to learn what exists, edit_design (or your own file tools) to change the source, check_design until ok, build_design, then list_scenarios for review links. When a design that apps use has changed, diff_design shows the version it needs.
+To improve this tool's own UI, read the self-dev guide and pass target "self" to the preview tools.
 Rules: edit the design source, never generated output. Use only components, props and values the kit reports. Every screen state needs a scenario. Fix validation issues at the path they name. Call get_guide before authoring a kind of thing for the first time.`,
   },
 );
@@ -54,9 +56,14 @@ function summary(ds: DesignSystem) {
   };
 }
 
+const warningOf = (design: DesignSystem) => {
+  const warning = failureWarning(design);
+  return warning ? { warning } : {};
+};
+
 const verdict = (file: string, result: ValidationResult) =>
   result.ok
-    ? { ok: true, source: ws.rel(file), summary: summary(result.designSystem) }
+    ? { ok: true, source: ws.rel(file), summary: summary(result.designSystem), ...warningOf(result.designSystem) }
     : { ok: false, source: ws.rel(file), issues: result.issues };
 
 function propType({ prop }: KitProp): string {
@@ -234,6 +241,17 @@ server.registerTool("list_scenarios", {
   });
 });
 
+server.registerTool("doctor_design", {
+  description: "List what a design still needs, such as states missing for when an action fails, each with its path and a fix. Run it after check_design passes, fix each one, and repeat until problems is empty. Not run_doctor, which checks this machine.",
+  inputSchema: { source: sourceArg },
+  annotations: READ,
+}, async ({ source }) => {
+  const { file, result } = await ws.validate(source);
+  if (!result.ok) return reply(verdict(file, result), true);
+  const problems = designProblems(result.designSystem);
+  return reply({ ok: problems.length === 0, source: ws.rel(file), problems });
+});
+
 server.registerTool("get_flow", {
   description: "Show how screens connect, as Mermaid state diagrams. Empty when the design declares no moves (a screen's on and after).",
   inputSchema: { source: sourceArg },
@@ -269,6 +287,7 @@ server.registerTool("release_design", {
     version,
     previous: status.released,
     changes: status.changes,
+    ...warningOf(result.designSystem),
     ...(status.released !== version ? { commit: [file, paths.snapshot, paths.changelog].map((p) => ws.rel(p)) } : {}),
   });
 });
@@ -422,24 +441,34 @@ server.registerTool("run_doctor", {
   return reply(output, !ok);
 });
 
-const portArg = z.number().int().min(1).max(65535).optional().describe(`Defaults to ${DEFAULT_PORT}.`);
+const portArg = z.number().int().min(1).max(65535).optional().describe(`Defaults to ${targets.design.port} for design and ${targets.self.port} for self.`);
+const targetArg = z.enum(["design", "self"]).default("design").describe("design previews the configured design. self previews the workbench, this tool's own UI, built from design/tool.json.");
+
+/** Direct links to the workbench's screens, for reviewing a change to the tool itself. */
+async function withScreens(target: Target, status: Awaited<ReturnType<Preview["status"]>>) {
+  if (target !== "self" || !status.running) return status;
+  const { source } = await ws.load("design/tool.json");
+  const flow = (source as DesignSystem).flows.find((f) => f.name === "Workbench");
+  return { ...status, screens: Object.keys(flow?.screens ?? {}).map((s) => `${status.url}/${s}`), note: "Add ?inspect=tool to inspect the tool's own components instead of the starter system." };
+}
 
 server.registerTool("start_preview", {
   description: "Start the live browser preview, which rebuilds when the source changes. Reuses one already on the port. If it reports starting, poll preview_status. It stops when this server exits.",
-  inputSchema: { port: portArg },
+  inputSchema: { target: targetArg, port: portArg },
   annotations: { ...WRITE, idempotentHint: true },
-}, async ({ port }) => reply(await preview.start(port)));
+}, async ({ target, port }) => reply(await withScreens(target, await previews[target].start(port))));
 
 server.registerTool("preview_status", {
   description: "Report whether the preview is up, its address, the last build result and recent log lines.",
-  inputSchema: { port: portArg },
+  inputSchema: { target: targetArg, port: portArg },
   annotations: READ,
-}, async ({ port }) => reply(await preview.status(port)));
+}, async ({ target, port }) => reply(await withScreens(target, await previews[target].status(port))));
 
 server.registerTool("stop_preview", {
   description: "Stop the preview this server started. A preview started elsewhere is left alone.",
+  inputSchema: { target: targetArg },
   annotations: { ...WRITE, idempotentHint: true },
-}, async () => reply((await preview.stop()) ? "Preview stopped." : "This server has no running preview."));
+}, async ({ target }) => reply((await previews[target].stop()) ? "Preview stopped." : "This server has no running preview."));
 
 for (const topic of guideTopics) {
   server.registerResource(`guide-${topic}`, `components://guide/${topic}`, { description: guideAbout(topic), mimeType: "text/markdown" },
@@ -450,7 +479,7 @@ let closing = false;
 async function shutdown() {
   if (closing) return;
   closing = true;
-  await preview.stop();
+  await Promise.all(Object.values(previews).map((p) => p.stop()));
   process.exit(0);
 }
 process.stdin.on("end", shutdown);

@@ -1,6 +1,7 @@
 /** Drives the built server over stdio with a real MCP client. */
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { createServer } from "node:http";
 import { join, resolve } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -51,7 +52,7 @@ describe("orientation", () => {
   });
   it("serves every guide, as a tool and as a resource", async () => {
     const { resources } = await repoClient.listResources();
-    expect(resources).toHaveLength(7);
+    expect(resources).toHaveLength(8);
     for (const { uri } of resources) {
       const topic = uri.split("/").pop()!;
       const { text, isError } = await call("get_guide", { topic }, repoClient);
@@ -176,6 +177,16 @@ it("draws how screens connect", async () => {
   expect(data.diagrams[0].mermaid).toContain("stateDiagram");
 });
 
+it("warns about missing failure designs without failing the check", async () => {
+  const text = readFileSync(join(REPO, "design/send-message.ts"), "utf8").replace('cantFail: ["BACK"],', "");
+  writeFileSync(join(root, "design/gaps.ts"), text);
+  const { data } = await call("check_design", { source: "design/gaps.ts" });
+  expect(data).toMatchObject({ ok: true, warning: expect.stringContaining("MessageCompose: BACK") });
+  const doctor = (await call("doctor_design", { source: "design/gaps.ts" })).data;
+  expect(doctor.ok).toBe(false);
+  expect(doctor.problems.map((p: { path: string }) => p.path)).toEqual(["screens.MessageCompose.on.BACK"]);
+});
+
 it("generates standalone host screens", async () => {
   writeFileSync(join(root, "design/bad.ts"), "export default 1;");
   expect((await call("generate_screens", { spec: "design/bad.ts", out: "s.tsx" })).text).toContain("default-export");
@@ -184,4 +195,19 @@ it("generates standalone host screens", async () => {
 it("reports no preview on an unused port, and stop is harmless", async () => {
   expect((await call("preview_status", { port: 1 })).data).toMatchObject({ running: false, starting: false });
   expect((await call("stop_preview")).isError).toBe(false);
+});
+
+it("tells the design preview and the workbench apart on a port", async () => {
+  const server = createServer((_, res) => res.end(JSON.stringify({ state: "ok", target: "self", ts: 1 })));
+  await new Promise<void>((r) => server.listen(0, "localhost", r));
+  const { port } = server.address() as { port: number };
+  try {
+    const self = await call("preview_status", { target: "self", port }, repoClient);
+    expect(self.data.running).toBe(true);
+    expect(self.data.screens).toContain(`http://localhost:${port}/tokens`);
+    expect((await call("preview_status", { port })).data).toMatchObject({ running: false, otherTarget: "self" });
+    expect((await call("start_preview", { port })).text).toContain("'self' preview");
+  } finally {
+    server.close();
+  }
 });

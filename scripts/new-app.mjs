@@ -86,7 +86,7 @@ export function designFor({ name, slug, screens, manifest }) {
       on.NEXT = next;
     }
     specs[screen] = {
-      model: {}, actions, ...(Object.keys(on).length > 0 ? { on } : {}),
+      model: {}, actions, ...(Object.keys(on).length > 0 ? { on, cantFail: Object.keys(on) } : {}),
       states: { ready: { root: { c: "Screen", props, children: [{ c: "Message", props: { title: { copy: `${keyOf(screen)}.body` } } }] } } },
       scenarios,
     };
