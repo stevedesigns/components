@@ -16,6 +16,8 @@ pnpm design:doctor
 pnpm design
 ```
 
+To start your own app, run `pnpm new-app` and answer three questions.
+
 The configured example uses the small kit in `examples/basic-kit`. To use your
 own, follow the kit section of the guide. The preview watches the source,
 shows validation failures, and discovers screens and scenarios automatically.
@@ -92,6 +94,7 @@ codebase. New to the repo as a designer? Start with [the designer guide](docs/DE
 pnpm check         # typecheck all packages
 pnpm test          # vitest suites
 pnpm build         # build all packages
+pnpm new-app       # set up a design, kit and preview for a new app
 pnpm ds ...        # run the CLI (init | check | build)
 pnpm ds flow X     # print design X's state diagram as Mermaid
 pnpm ds diff       # what changed since each design's last release, and the version it needs

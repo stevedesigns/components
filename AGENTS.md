@@ -172,6 +172,12 @@ The status file is local runtime state, not committed design source. Before the
 launcher first runs, a missing status file simply hides the overlay. Starting
 `pnpm design` creates it without dirtying the tracked working tree.
 
+### Starting a new app
+
+Run `pnpm new-app --name "My app" --screens "Home, Settings" [--kit <path>]`.
+It creates the design, kit and preview, and points `design.config.json` at them.
+Ask the user for the name and screens first. Do not copy the example folders by hand.
+
 ### Adding a new kit
 
 1. Copy `examples/kit-preview` and depend on the kit instead of `@example/kit`.

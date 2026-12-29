@@ -25,6 +25,17 @@ You can instead set the local `kitPath` in `design.config.json`. Avoid committin
 machine-specific paths. If a preview port is occupied, use `pnpm design --port 3027`.
 Stop the preview with Ctrl-C before starting it again.
 
+## Starting a new app
+
+Run `pnpm new-app`. It asks for the app's name, its first screens, and whether
+you have your own component kit. Then `pnpm design` opens the new app. With the
+starter kit, the screens are already connected, so **Flow** shows them.
+An agent can run it without questions:
+`pnpm new-app --name "My app" --screens "Home, Settings"`.
+
+This sets up the design side. The real app is a separate project that installs
+the generated screens.
+
 ## Your working loop
 
 Tell your agent what should change. Review the scenario in the browser. Repeat.

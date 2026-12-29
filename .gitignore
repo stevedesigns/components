@@ -13,5 +13,5 @@ pnpm-debug.log*
 **/.design-status.json
 **/*.__building__/
 .expo/
-examples/kit-preview/generated/
+examples/*/generated/
 design/dist/
