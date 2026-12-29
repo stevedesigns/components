@@ -95,6 +95,7 @@ pnpm build         # build all packages
 pnpm ds ...        # run the CLI (init | check | build)
 pnpm preview       # generated component gallery (Expo Go / web / simulator)
 pnpm preview:demo  # realistic demo app
+pnpm preview:list  # list app: every state as a tab, plus a working version
 ```
 
 See `PLAN.md` for direction and roadmap, and `AGENTS.md` for how an LLM should
