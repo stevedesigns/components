@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { designSystemSchema, starterDesignSystem } from "@components/schema";
-import { failureWarning, flowGraph, flowMermaid } from "./flowGraph";
+import { designProblems, failureWarning, flowGraph, flowMermaid } from "./flowGraph";
 
 const button = (action: string) => ({ root: { c: "Row", props: { footer: { c: "Button", props: { onPress: { action } } } } } });
 const design = designSystemSchema.parse({
@@ -47,8 +47,18 @@ describe("flowGraph", () => {
       expect(failureWarning(make({ on, after }))).toContain("  List: REMOVE, BACK\n");
       expect(flowGraph(make({ on, after: { loading: "List.ready" } }).screens!).screens[0]!.noFailure).toEqual(["REMOVE", "RELOAD", "BACK", "loading"]);
     });
+    it("gives each problem a path and a fix", () => {
+      const [remove] = designProblems(make({ on, after }));
+      expect(remove).toMatchObject({ path: "screens.List.on.REMOVE", problem: expect.stringContaining("Only leads to List.ready") });
+      expect(remove!.fix).toContain('REMOVE: ["List.ready", { to: "List.removeFailed", when: "it fails" }]');
+      expect(designProblems(make({ on, after: { loading: "List.ready" }, cantFail: ["REMOVE", "RELOAD", "BACK"] })).map((p) => p.path)).toEqual(["screens.List.after.loading"]);
+    });
+    it("lists what needs a move when there are none", () => {
+      expect(designProblems(make({}))).toEqual([expect.objectContaining({ path: "screens.List.on", fix: expect.stringContaining("REMOVE, ADD, RELOAD, BACK") })]);
+    });
     it("is quiet once every one is answered", () => {
       expect(failureWarning(make({ on, after, cantFail: ["REMOVE", "BACK"] }))).toBeNull();
+      expect(designProblems(make({ on, after, cantFail: ["REMOVE", "BACK"] }))).toEqual([]);
     });
     it("says it can't tell when there are no moves", () => {
       expect(failureWarning(make({}))).toContain("no moves yet");

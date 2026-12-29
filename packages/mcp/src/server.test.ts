@@ -182,6 +182,9 @@ it("warns about missing failure designs without failing the check", async () => 
   writeFileSync(join(root, "design/gaps.ts"), text);
   const { data } = await call("check_design", { source: "design/gaps.ts" });
   expect(data).toMatchObject({ ok: true, warning: expect.stringContaining("MessageCompose: BACK") });
+  const doctor = (await call("doctor_design", { source: "design/gaps.ts" })).data;
+  expect(doctor.ok).toBe(false);
+  expect(doctor.problems.map((p: { path: string }) => p.path)).toEqual(["screens.MessageCompose.on.BACK"]);
 });
 
 it("generates standalone host screens", async () => {

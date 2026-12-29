@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { failureWarning, flowMermaid, generateDesignSystemPackage } from "@components/compiler";
+import { designProblems, failureWarning, flowMermaid, generateDesignSystemPackage } from "@components/compiler";
 import { checkCopy, fixMessages, flattenMessages, type CopyRules } from "@components/copy";
 import type { KitManifest, KitProp } from "@components/kit";
 import { designSystemSchema, starterDesignSystem, type DesignSystem } from "@components/schema";
@@ -239,6 +239,17 @@ server.registerTool("list_scenarios", {
         screen: name, scenario, ...s, ...(linked ? { url: `${status.url}/${name}/${encodeURIComponent(scenario)}` } : {}),
       }))),
   });
+});
+
+server.registerTool("doctor_design", {
+  description: "List what a design still needs, such as states missing for when an action fails, each with its path and a fix. Run it after check_design passes, fix each one, and repeat until problems is empty. Not run_doctor, which checks this machine.",
+  inputSchema: { source: sourceArg },
+  annotations: READ,
+}, async ({ source }) => {
+  const { file, result } = await ws.validate(source);
+  if (!result.ok) return reply(verdict(file, result), true);
+  const problems = designProblems(result.designSystem);
+  return reply({ ok: problems.length === 0, source: ws.rel(file), problems });
 });
 
 server.registerTool("get_flow", {

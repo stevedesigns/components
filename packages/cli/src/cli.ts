@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, resolve, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
-import { failureWarning, flowMermaid, generateDesignSystemPackage } from "@components/compiler";
+import { designProblems, failureWarning, flowMermaid, generateDesignSystemPackage } from "@components/compiler";
 import { extractKit } from "@components/kit/src/extract.js";
 import { starterDesignSystem } from "@components/schema";
 import { generateScreens, helpers, validateScreens, type ScreenSpecFile } from "@components/screens";
@@ -29,6 +29,10 @@ Usage:
                                  a release in design/releases. --check fails
                                  when a version is too low.
   ds flow  [source]              Print the state diagram as Mermaid markdown.
+  ds doctor [source] [--json]    List what each design still needs, such as
+                                 missing failure states, with a fix for each.
+                                 No source: every design in design/. Exits 1
+                                 when there is something to fix.
   ds release <source>            Set the version and record the release.
   ds screens <spec> --out file   Generate host-design-system screens from a
                                  screen spec module (default export: (h) => spec).
@@ -122,6 +126,8 @@ async function main(argv: string[]): Promise<number> {
     return releaseDesign(resolve(subOrSource));
   }
 
+  if (command === "doctor") return doctor(subOrSource, values.json ?? false);
+
   const sourcePath = resolve(subOrSource ?? DEFAULT_SOURCE);
 
   switch (command) {
@@ -200,6 +206,42 @@ async function releaseDesign(sourcePath: string): Promise<number> {
   process.stdout.write(`Commit ${sourcePath} and ${releasePaths(sourcePath).snapshot.replace(/json$/, "{json,md}")}\n`);
   warn(design);
   return 0;
+}
+
+async function doctor(source: string | undefined, json: boolean): Promise<number> {
+  const dir = resolve("design");
+  const files = source
+    ? [resolve(source)]
+    : existsSync(dir)
+      ? readdirSync(dir).filter((f) => /(?<!\.d)\.(json|m?ts|m?js)$/.test(f)).sort().map((f) => join(dir, f))
+      : [];
+  const reports = [];
+  for (const file of files) {
+    let problems;
+    try {
+      const data = await readSource(file);
+      // Without a source, skip files in design/ that are not designs.
+      if (!source && !(data as { metadata?: unknown } | null)?.metadata) continue;
+      const result = validateDesignSystem(data, await loadKitForSource(data, file));
+      problems = result.ok
+        ? designProblems(result.designSystem)
+        : result.issues.map((i) => ({ path: i.path, problem: i.message, fix: "Fix this first. Other problems show once the design is valid." }));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      // A shared helper has no default export. That is not a problem unless it was asked for.
+      if (!source && message.includes("must default-export")) continue;
+      problems = [{ path: "", problem: message, fix: "Make the file load." }];
+    }
+    reports.push({ source: relative(process.cwd(), file), ok: problems.length === 0, problems });
+  }
+  if (json) process.stdout.write(`${JSON.stringify(reports, null, 2)}\n`);
+  else if (reports.length === 0) process.stdout.write("No designs found in design/.\n");
+  else for (const r of reports) {
+    process.stdout.write(`${r.source}: ${r.ok ? "nothing to fix" : `${r.problems.length} to fix`}\n`);
+    for (const p of r.problems) process.stdout.write(`\n  ${p.path || r.source}\n    Problem: ${p.problem}\n    Fix: ${p.fix}\n`);
+    if (!r.ok) process.stdout.write("\n");
+  }
+  return reports.some((r) => !r.ok) ? 1 : 0;
 }
 
 function init(sourcePath: string): number {
