@@ -29,7 +29,8 @@ beforeAll(async () => {
   root = realpathSync(mkdtempSync(join(process.env.JCODE_SCRATCH_DIR ?? tmpdir(), "mcp-")));
   mkdirSync(join(root, "design"));
   mkdirSync(join(root, "examples/basic-kit"), { recursive: true });
-  cpSync(join(REPO, "design/send-message.ts"), join(root, "design/send.ts"));
+  // Pinned so releasing the example does not change what these tests expect.
+  writeFileSync(join(root, "design/send.ts"), readFileSync(join(REPO, "design/send-message.ts"), "utf8").replace(/version: "[^"]+"/, 'version: "0.1.0"'));
   cpSync(join(REPO, "examples/basic-kit/kit.json"), join(root, "examples/basic-kit/kit.json"));
   writeFileSync(join(root, "design.config.json"), JSON.stringify({ source: "design/send.ts", out: "generated", preview: "examples" }));
   client = await connect(root);
@@ -167,6 +168,12 @@ describe("copy", () => {
     await call("check_copy", { files: ["en.json"], fix: true });
     expect(JSON.parse(readFileSync(file, "utf8"))).toEqual({ "a.b": "don\u2019t" });
   });
+});
+
+it("draws how screens connect", async () => {
+  const { data, isError } = await call("get_flow", { source: "design/send-message.ts" }, repoClient);
+  expect(isError).toBe(false);
+  expect(data.diagrams[0].mermaid).toContain("stateDiagram");
 });
 
 it("generates standalone host screens", async () => {

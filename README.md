@@ -16,6 +16,8 @@ pnpm design:doctor
 pnpm design
 ```
 
+To start your own app, run `pnpm new-app` and answer three questions.
+
 The configured example uses the small kit in `examples/basic-kit`. To use your
 own, follow the kit section of the guide. The preview watches the source,
 shows validation failures, and discovers screens and scenarios automatically.
@@ -108,7 +110,7 @@ needs it.
 | Release | `diff_design`, `release_design` |
 | Kit | `list_components`, `get_component`, `extract_kit` |
 | Copy | `check_copy` |
-| Review | `list_scenarios`, `start_preview`, `preview_status`, `stop_preview`, `run_doctor` |
+| Review | `list_scenarios`, `get_flow`, `start_preview`, `preview_status`, `stop_preview`, `run_doctor` |
 | Host screens | `generate_screens` |
 
 Writes stay inside the workspace, and a build only replaces a directory that an
@@ -121,7 +123,9 @@ earlier build created. TypeScript sources are executed when loaded, as with
 pnpm check         # typecheck all packages
 pnpm test          # vitest suites
 pnpm build         # build all packages
+pnpm new-app       # set up a design, kit and preview for a new app
 pnpm ds ...        # run the CLI (init | check | build)
+pnpm ds flow X     # print design X's state diagram as Mermaid
 pnpm ds diff       # what changed since each design's last release, and the version it needs
 pnpm ds release X  # set the version of design X and record the release
 pnpm preview       # generated component gallery (Expo Go / web / simulator)

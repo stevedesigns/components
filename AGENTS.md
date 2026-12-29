@@ -182,6 +182,12 @@ The status file is local runtime state, not committed design source. Before the
 launcher first runs, a missing status file simply hides the overlay. Starting
 `pnpm design` creates it without dirtying the tracked working tree.
 
+### Starting a new app
+
+Run `pnpm new-app --name "My app" --screens "Home, Settings" [--kit <path>]`.
+It creates the design, kit and preview, and points `design.config.json` at them.
+Ask the user for the name and screens first. Do not copy the example folders by hand.
+
 ### Adding a new kit
 
 1. Copy `examples/kit-preview` and depend on the kit instead of `@example/kit`.
@@ -221,6 +227,7 @@ literal unions (enum values), callback signatures, and children slots.
 A **kit screen** is a fully-typed, design-owned screen spec that references real host-app components from a kit manifest.
 
 - **Source model** (`packages/schema`): `KitScreenSpec` = `model` (field → `"string"|"number"|"boolean"|"string[]"|{ list: { field: type } }`), `actions` (SCREAMING_SNAKE → `null|"string"`), `states` (name → `{root: KitScreenElement}`), `scenarios` (name → `{state, model}`, list fields as arrays of rows). `KitScreenElement = {c, props?, children?}` where `c` is a component name from the kit.
+- **Moves**: optional `on` (action → target) and `after` (state → target), where a target is `"Screen"`, `"Screen.state"`, `{ to, when }` or an array. When adding a screen or action that navigates or changes state, set its move. They draw the preview Flow page and `ds flow`. Never describe moves in a comment instead.
 - **Prop values**: plain scalars, `{bind: "field"}` (model binding), `{copy: "key", vars?}` (copy with interpolation), `{action: "NAME", withValue?}` (callback dispatch), `{each: "field", as: element}` (dynamic list), `{item: "field"}` (item field access), nested element or element array.
 - **Builder helpers** (`packages/schema/src/builder.ts`): `el(c, props, ...children)`, `copy(key, vars?)`, `bind(field)`, `act(action, withValue?)`, `each(field, as)`, `item(field)`.
 - **Copy**: optional `copy: Record<string,string>` on the DS with `{var}` interpolation, `copyRules` flags (`noEmDash`, `curlyApostrophes`). Standalone check: `ds copy check <files...> [--rules] [--fix]`.

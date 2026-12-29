@@ -34,6 +34,9 @@ import { validateDesignSystem } from "@components/validator";
 import type { KitManifest } from "@components/kit";
 import { generateKitScreenFiles } from "./kitScreens.js";
 
+export { flowGraph, flowMermaid } from "./flowGraph.js";
+export type { FlowGraph, FlowMove } from "./flowGraph.js";
+
 /**
  * Compiles a valid design-system source document into a React Native package
  * built on `@expo/ui`.

@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { generateDesignSystemPackage } from "@components/compiler";
+import { flowMermaid, generateDesignSystemPackage } from "@components/compiler";
 import { checkCopy, fixMessages, flattenMessages, type CopyRules } from "@components/copy";
 import type { KitManifest, KitProp } from "@components/kit";
 import { designSystemSchema, starterDesignSystem, type DesignSystem } from "@components/schema";
@@ -232,6 +232,15 @@ server.registerTool("list_scenarios", {
         screen: name, scenario, ...s, ...(linked ? { url: `${status.url}/${name}/${encodeURIComponent(scenario)}` } : {}),
       }))),
   });
+});
+
+server.registerTool("get_flow", {
+  description: "Show how screens connect, as Mermaid state diagrams. Empty when the design declares no moves (a screen's on and after).",
+  inputSchema: { source: sourceArg },
+  annotations: READ,
+}, async ({ source }) => {
+  const { file, result } = await ws.validate(source);
+  return result.ok ? reply({ diagrams: flowMermaid(result.designSystem) }) : reply(verdict(file, result), true);
 });
 
 // ── Releases ────────────────────────────────────────────────────────────────

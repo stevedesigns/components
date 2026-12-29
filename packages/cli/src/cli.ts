@@ -4,7 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
-import { generateDesignSystemPackage } from "@components/compiler";
+import { flowMermaid, generateDesignSystemPackage } from "@components/compiler";
 import { extractKit } from "@components/kit/src/extract.js";
 import { starterDesignSystem } from "@components/schema";
 import { generateScreens, helpers, validateScreens, type ScreenSpecFile } from "@components/screens";
@@ -28,6 +28,7 @@ Usage:
                                  version it needs. No source: every design with
                                  a release in design/releases. --check fails
                                  when a version is too low.
+  ds flow  [source]              Print the state diagram as Mermaid markdown.
   ds release <source>            Set the version and record the release.
   ds screens <spec> --out file   Generate host-design-system screens from a
                                  screen spec module (default export: (h) => spec).
@@ -124,6 +125,16 @@ async function main(argv: string[]): Promise<number> {
   const sourcePath = resolve(subOrSource ?? DEFAULT_SOURCE);
 
   switch (command) {
+    case "flow": {
+      const { design } = await loadValid(sourcePath);
+      const diagrams = flowMermaid(design);
+      if (diagrams.length === 0) {
+        process.stderr.write("No moves in this design yet. Add 'on' to its screens, such as on: { CREATE: \"OneList\" }.\n");
+        return 1;
+      }
+      process.stdout.write(diagrams.map((d) => `## ${d.title}\n\n\`\`\`mermaid\n${d.mermaid}\n\`\`\`\n`).join("\n"));
+      return 0;
+    }
     case "init":
       return init(sourcePath);
     case "check": {

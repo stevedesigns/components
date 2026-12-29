@@ -20,9 +20,10 @@
     "ios:list": "pnpm ds build design/list-app.ts --out examples/list-preview/generated && pnpm --filter list-preview exec expo start --go --ios",
     "preview:lists": "pnpm ds build design/lists-app.ts --out examples/lists-preview/generated && pnpm --filter lists-preview exec expo start --web",
     "ios:lists": "pnpm ds build design/lists-app.ts --out examples/lists-preview/generated && pnpm --filter lists-preview exec expo start --go --ios",
+    "new-app": "node scripts/new-app.mjs",
     "design": "node scripts/designer.mjs",
     "design:doctor": "node scripts/designer.mjs --check",
-    "test:designer": "vitest run scripts/designer.test.mjs"
+    "test:designer": "vitest run scripts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

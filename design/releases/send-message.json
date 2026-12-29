@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "send-message.ts",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "contract": {
     "packageName": "@example/message-screens",
     "kitPackage": "@example/kit",
@@ -23,10 +23,13 @@
         "states": [
           "ready",
           "errorNetwork"
-        ]
+        ],
+        "moves": {
+          "SEND": "MessageCompose.ready (sent), MessageCompose.errorNetwork (no connection)"
+        }
       }
     },
     "flows": {},
-    "output": "63f2705856b2e3ce897d7f72850fdfe12d3f7f64e9cedcd0d0cd046cd3df0aa4"
+    "output": "4b7387418b6ad2e4e1e7f8dd17c3c73695437760937e0ce2263a3fede6aaf231"
   }
 }

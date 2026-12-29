@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join } from "node:path";
 import ts from "typescript";
 
-import { generateDesignSystemPackage } from "@components/compiler";
+import { flowGraph, generateDesignSystemPackage } from "@components/compiler";
 import type { KitManifest } from "@components/kit";
 import type { DesignSystem } from "@components/schema";
 
@@ -25,7 +25,8 @@ export type Contract = {
   kitPackage: string | null;
   tokens: Names;
   components: Record<string, { archetype: string; options: string[]; props: Names }>;
-  screens: Record<string, { model: Names; actions: Names; states: string[] }>;
+  /** moves is absent in snapshots from before designs could declare them. */
+  screens: Record<string, { model: Names; actions: Names; states: string[]; moves?: Names }>;
   /** Exported signatures of generated flow modules. */
   flows: Names;
   /** Hash of the generated files, so a change with no contract effect still shows. */
@@ -65,7 +66,8 @@ export function contractOf(design: DesignSystem, kit?: KitManifest): Contract {
     kit ? { kitManifest: kit } : {},
   );
   const hash = createHash("sha256");
-  for (const file of [...files].sort((a, b) => (a.path < b.path ? -1 : 1))) hash.update(`${file.path}\0${file.contents}\0`);
+  // preview.tsx is for the design tool; apps never load it.
+  for (const file of files.filter((f) => f.path !== "src/preview.tsx").sort((a, b) => (a.path < b.path ? -1 : 1))) hash.update(`${file.path}\0${file.contents}\0`);
   const manifest = JSON.parse(files.find((f) => f.path === "package.json")!.contents) as { name: string };
 
   const tokens: Names = {};
@@ -80,6 +82,7 @@ export function contractOf(design: DesignSystem, kit?: KitManifest): Contract {
       : [];
     components[c.name] = { archetype: c.archetype, options, props: c.archetype === "custom" ? { ...c.props } : {} };
   }
+  const graph = flowGraph(design.screens ?? {});
   const screens: Contract["screens"] = {};
   for (const [name, spec] of Object.entries(design.screens ?? {})) {
     const model: Names = {};
@@ -92,7 +95,14 @@ export function contractOf(design: DesignSystem, kit?: KitManifest): Contract {
     }
     const actions: Names = {};
     for (const [action, value] of Object.entries(spec.actions)) actions[action] = value === null ? "no value" : value;
-    screens[name] = { model, actions, states: Object.keys(spec.states) };
+    const moves: Names = {};
+    for (const m of graph.moves.filter((move) => move.from.screen === name)) {
+      const key = m.action ?? `after ${m.from.state}`;
+      const to = `${m.to.screen}${m.to.state ? `.${m.to.state}` : ""}${m.when ? ` (${m.when})` : ""}`;
+      const seen = moves[key]?.split(", ") ?? [];
+      if (!seen.includes(to)) moves[key] = [...seen, to].join(", ");
+    }
+    screens[name] = { model, actions, states: Object.keys(spec.states), moves };
   }
   return {
     packageName: manifest.name,
@@ -110,12 +120,12 @@ export function contractOf(design: DesignSystem, kit?: KitManifest): Contract {
 export function diffContracts(before: Contract, after: Contract): Change[] {
   const changes: Change[] = [];
   const add = (level: Change["level"], path: string, message: string) => changes.push({ level, path, message });
-  const names = (path: string, noun: string, a: Names, b: Names, added: Change["level"]) => {
+  const names = (path: string, noun: string, a: Names, b: Names, added: Change["level"], removed: Change["level"] = "breaking") => {
     for (const key of Object.keys(a)) {
-      if (!Object.hasOwn(b, key)) add("breaking", `${path}.${key}`, `${noun} removed`);
+      if (!Object.hasOwn(b, key)) add(removed, `${path}.${key}`, `${noun} removed`);
       else if (a[key] !== b[key]) {
         const short = `${a[key]} -> ${b[key]}`;
-        add("breaking", `${path}.${key}`, short.length > 100 ? `${noun} signature changed` : `${noun} changed: ${short}`);
+        add(removed, `${path}.${key}`, short.length > 100 ? `${noun} signature changed` : `${noun} changed: ${short}`);
       }
     }
     for (const key of Object.keys(b)) if (!Object.hasOwn(a, key)) add(added, `${path}.${key}`, `${noun} added`);
@@ -144,6 +154,8 @@ export function diffContracts(before: Contract, after: Contract): Change[] {
     names(`screens.${name}.model`, "data field", a.model, b.model, "breaking");
     names(`screens.${name}.actions`, "callback", a.actions, b.actions, "breaking");
     names(`screens.${name}.states`, "state", asNames(a.states), asNames(b.states), "feature");
+    // An app still compiles and runs with the old moves, so these never break it.
+    names(`screens.${name}.moves`, "move", a.moves ?? {}, b.moves ?? {}, "feature", "feature");
   }
   names("flows", "flow export", before.flows, after.flows, "feature");
 
