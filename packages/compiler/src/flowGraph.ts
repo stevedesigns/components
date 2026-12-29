@@ -83,7 +83,7 @@ export type DesignProblem = { path: string; problem: string; fix: string };
 
 const camel = (name: string) => name.toLowerCase().replace(/_(\w)/g, (_, c: string) => c.toUpperCase());
 
-/** Every missing failure design in a valid design, each with its own fix. For `ds doctor`. */
+/** Every missing failure design and unreachable state in a valid design, each with its own fix. For `ds doctor`. */
 export function designProblems(design: DesignSystem): DesignProblem[] {
   const screens = design.screens ?? {};
   const graph = flowGraph(screens);
@@ -98,7 +98,14 @@ export function designProblems(design: DesignSystem): DesignProblem[] {
       }];
     });
   }
-  return graph.screens.flatMap(({ name, noFailure }) => noFailure.map((key) => {
+  const reached = new Set(graph.moves.filter((m) => m.from.screen !== m.to.screen || m.from.state !== m.to.state).map((m) => `${m.to.screen}.${m.to.state}`));
+  // A screen opens in its first state, so that one needs no move.
+  const unreached = graph.screens.flatMap(({ name, states }) => states.slice(1).filter((s) => !reached.has(`${name}.${s}`)).map((state) => ({
+    path: `screens.${name}.states.${state}`,
+    problem: "Nothing leads to this state, so nobody would ever see it.",
+    fix: `Add ${JSON.stringify(`${name}.${state}`)} as an outcome of the action or 'after' state that causes it, with a 'when'. An action can have more than two outcomes. If nothing causes it, remove the state and its scenarios.`,
+  })));
+  return [...unreached, ...graph.screens.flatMap(({ name, noFailure }) => noFailure.map((key) => {
     const spec = screens[name]!;
     const group = Object.hasOwn(spec.actions, key) ? "on" : "after";
     const move = spec[group]?.[key];
@@ -108,9 +115,9 @@ export function designProblems(design: DesignSystem): DesignProblem[] {
     return {
       path: `screens.${name}.${group}.${key}`,
       problem: now ? `Only leads to ${now}. Nothing is designed for when it fails.` : "No move set, and nothing is designed for when it fails.",
-      fix: `Add a state for the failure and a second outcome: ${key}: [${JSON.stringify(now ?? `${name}.${Object.keys(spec.states)[0]}`)}, { to: ${JSON.stringify(failed)}, when: "it fails" }]. Only if it never loads, saves, removes or sends anything, add ${JSON.stringify(key)} to screens.${name}.cantFail instead.`,
+      fix: `Add a state for the failure and a second outcome: ${key}: [${JSON.stringify(now ?? `${name}.${Object.keys(spec.states)[0]}`)}, { to: ${JSON.stringify(failed)}, when: "it fails" }]. A retry button there must fire the action that failed. Only if it never loads, saves, removes or sends anything, add ${JSON.stringify(key)} to screens.${name}.cantFail instead.`,
     };
-  }));
+  }))];
 }
 
 export function flowGraph(screens: NonNullable<DesignSystem["screens"]>): FlowGraph {

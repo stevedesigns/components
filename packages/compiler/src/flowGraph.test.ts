@@ -53,6 +53,10 @@ describe("flowGraph", () => {
       expect(remove!.fix).toContain('REMOVE: ["List.ready", { to: "List.removeFailed", when: "it fails" }]');
       expect(designProblems(make({ on, after: { loading: "List.ready" }, cantFail: ["REMOVE", "RELOAD", "BACK"] })).map((p) => p.path)).toEqual(["screens.List.after.loading"]);
     });
+    it("finds states nothing leads to, except the one a screen opens in", () => {
+      const lost = make({ on: { ...on, ADD: "List.ready" }, after: { loading: "List.ready" }, cantFail: ["ADD", "REMOVE", "RELOAD", "BACK", "loading"] });
+      expect(designProblems(lost)).toEqual([expect.objectContaining({ path: "screens.List.states.failed", problem: expect.stringContaining("Nothing leads") })]);
+    });
     it("lists what needs a move when there are none", () => {
       expect(designProblems(make({}))).toEqual([expect.objectContaining({ path: "screens.List.on", fix: expect.stringContaining("REMOVE, ADD, RELOAD, BACK") })]);
     });
