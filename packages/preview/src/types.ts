@@ -27,3 +27,19 @@ export interface PreviewConfig {
   /** Show a toggle. Native Appearance is updated when supported. */
   supportsThemeToggle?: boolean;
 }
+
+/** Where a tap leads. Generated from a design's `on` and `after`. */
+export interface FlowMove {
+  from: { screen: string; state: string };
+  /** The tap, or null for a move that happens by itself. */
+  action: string | null;
+  /** No state means the screen as a whole. */
+  to: { screen: string; state?: string };
+  when?: string;
+}
+
+/** The generated `flow` export of src/preview.tsx. */
+export interface FlowGraph {
+  screens: { name: string; states: string[]; unmapped: string[] }[];
+  moves: FlowMove[];
+}

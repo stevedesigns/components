@@ -24,6 +24,10 @@ screens: {
       loading: { root: <element> },
       errorNetwork: { root: <element> },
     },
+    // Optional: where each tap leads. "Screen", "Screen.state", or a list with conditions.
+    on: { CONTINUE: [{ to: "MessageReview" }, { to: "MessageCompose.errorNetwork", when: "offline" }], BACK: "Inbox" },
+    // Optional: moves that need no tap.
+    after: { loading: ["MessageCompose.ready", "MessageCompose.errorNetwork"] },
     // Review links. Every state needs at least one scenario.
     scenarios: {
       regular: { state: "ready", model: { body: "Hello", recipientName: "Ana", remaining: "275" } },
@@ -55,6 +59,12 @@ A builder in `packages/schema/src/builder.ts` style keeps this short
 5. `copy` keys exist; `{vars}` match the placeholders in the copy text and bind existing model fields; the copy passes `copyRules`. Copy cannot be used in place of a callback, boolean, number, enum, or style prop.
 6. Every action is used by at least one state; every used action is declared.
 7. Every state has a scenario; every scenario names a real state, supplies every declared model field with the right type, and rejects undeclared fields. List fields take an array of rows, each with exactly the declared row fields. `[]` is an empty list.
+8. `on` keys are declared actions, `after` keys are states, and both lead to real screens and states. A move within the same screen must name the state.
+
+`on` and `after` describe the flow. They draw the preview's Flow page and the
+`ds flow` diagram, and tell the app team what to build. Generated screens never
+navigate by themselves. An action that stays put, such as typing, needs no entry.
+Adapters pass the generated `flow` export to `PreviewApp`.
 
 Write list data straight into the scenario:
 

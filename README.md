@@ -93,6 +93,7 @@ pnpm check         # typecheck all packages
 pnpm test          # vitest suites
 pnpm build         # build all packages
 pnpm ds ...        # run the CLI (init | check | build)
+pnpm ds flow X     # print design X's state diagram as Mermaid
 pnpm ds diff       # what changed since each design's last release, and the version it needs
 pnpm ds release X  # set the version of design X and record the release
 pnpm preview       # generated component gallery (Expo Go / web / simulator)

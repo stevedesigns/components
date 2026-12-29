@@ -31,7 +31,8 @@ import {
   useColorScheme,
 } from 'react-native';
 import { ActionLogPanel, ActionLogProvider, useActionLog } from './ActionLog';
-import type { Scenario } from './types';
+import { FlowPage } from './FlowPage';
+import type { FlowGraph, Scenario } from './types';
 import { parsePath, routeKey, firstErrorLine, actionToField, nextBuildRevision } from './utils';
 
 export interface RenderScreenArgs {
@@ -55,6 +56,8 @@ export interface PreviewAppProps {
    * Shape: { [screenName]: { [callbackPropName]: modelFieldName } }
    */
   actionFieldMap?: Record<string, Record<string, string>>;
+  /** The generated `flow` export. Adds the Flow page at /flow/all and /flow/{Screen}. */
+  flow?: FlowGraph;
 }
 
 // parsePath and routeKey imported from ./utils
@@ -429,6 +432,7 @@ function ScenarioPage({
   onBack,
   onNavigate,
   actionFieldMap,
+  hasFlow,
 }: {
   screen: string;
   scenarioName: string;
@@ -437,6 +441,7 @@ function ScenarioPage({
   onBack: () => void;
   onNavigate: (screen: string, scenario: string) => void;
   actionFieldMap?: Record<string, Record<string, string>>;
+  hasFlow: boolean;
 }) {
   const scenario = scenarios.find((s) => s.screen === screen && s.scenario === scenarioName);
   const screenScenarios = scenarios.filter((s) => s.screen === screen);
@@ -474,6 +479,11 @@ function ScenarioPage({
           <Text style={styles.scenarioName}> / {scenarioName}</Text>
           {scenario && <Text style={styles.scenarioState}> [{scenario.state}]</Text>}
         </View>
+        {hasFlow && (
+          <Pressable accessibilityRole="button" accessibilityLabel={`Show flow for ${screen}`} onPress={() => onNavigate('flow', screen)} style={styles.backBtn}>
+            <Text style={styles.backText}>Flow</Text>
+          </Pressable>
+        )}
       </View>
 
       {/* Scenario switcher: other scenarios for this screen */}
@@ -605,7 +615,9 @@ function IndexPage({
   supportsThemeToggle,
   colorScheme,
   onThemeChange,
+  hasFlow,
 }: {
+  hasFlow: boolean;
   colorScheme: 'light' | 'dark';
   scenarios: Scenario[];
   navigate: (screen: string, scenario: string) => void;
@@ -624,6 +636,11 @@ function IndexPage({
       <View style={styles.indexHeader}>
         <Text style={styles.indexTitle}>Preview</Text>
         <Text style={styles.indexSubtitle}>{scenarios.length} scenarios</Text>
+        {hasFlow && (
+          <Pressable accessibilityRole="button" accessibilityLabel="Show flow" onPress={() => navigate('flow', 'all')} style={styles.themeBtn}>
+            <Text style={styles.themeBtnText}>Flow</Text>
+          </Pressable>
+        )}
         {supportsThemeToggle && (
           <Pressable
             accessibilityRole="button"
@@ -673,6 +690,7 @@ export function PreviewApp({
   onThemeChange,
   initialPath,
   actionFieldMap,
+  flow,
 }: PreviewAppProps) {
   const systemScheme = useColorScheme();
   const [colorScheme, setColorScheme] = useState<'light' | 'dark'>(systemScheme ?? 'light');
@@ -733,7 +751,17 @@ export function PreviewApp({
   return (
     <ActionLogProvider>
       <SafeAreaView style={styles.fill}>
-        {route ? (
+        {route?.screen === 'flow' && flow ? (
+          <ScenarioErrorBoundary resetKey={`${routeKey(route)}:${buildRevision}`}>
+            <FlowPage
+              flow={flow}
+              screen={flow.screens.some((s) => s.name === route.scenario) ? route.scenario : null}
+              scenarios={scenarios}
+              onOpen={navigate}
+              onBack={goBack}
+            />
+          </ScenarioErrorBoundary>
+        ) : route ? (
           <ScenarioErrorBoundary resetKey={`${routeKey(route)}:${buildRevision}`}>
             <ScenarioPage
               screen={route.screen}
@@ -742,6 +770,7 @@ export function PreviewApp({
               renderScreen={renderScreen}
               onBack={goBack}
               onNavigate={navigate}
+              hasFlow={flow !== undefined}
               {...(actionFieldMap !== undefined && { actionFieldMap })}
             />
           </ScenarioErrorBoundary>
@@ -752,6 +781,7 @@ export function PreviewApp({
             supportsThemeToggle={supportsThemeToggle}
             colorScheme={colorScheme}
             onThemeChange={changeTheme}
+            hasFlow={flow !== undefined}
           />
         )}
         {buildStatus && <BuildStatusOverlay status={buildStatus} />}

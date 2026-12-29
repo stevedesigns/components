@@ -837,6 +837,10 @@ export const kitScreenScenarioSchema = z.object({
   ),
 });
 
+/** "Screen", "Screen.state", or either with the condition it happens under. */
+const kitScreenMoveSchema = z.union([z.string().min(1), z.object({ to: z.string().min(1), when: z.string().min(1).optional() })]);
+const kitScreenMovesSchema = z.union([kitScreenMoveSchema, z.array(kitScreenMoveSchema).min(1)]);
+
 export const kitScreenSpecSchema = z.object({
   model: z.record(z.string(), kitScreenModelFieldSchema).default({}),
   actions: z.record(
@@ -845,6 +849,10 @@ export const kitScreenSpecSchema = z.object({
   ).default({}),
   states: z.record(z.string().min(1), kitScreenStateSchema),
   scenarios: z.record(z.string().min(1), kitScreenScenarioSchema),
+  /** Where each action leads. Documentation for the Flow page and the app; screens never navigate by themselves. */
+  on: z.record(z.string(), kitScreenMovesSchema).optional(),
+  /** Moves out of a state that need no tap, such as loading to ready. */
+  after: z.record(z.string(), kitScreenMovesSchema).optional(),
 });
 
 export const packageNameSchema = z

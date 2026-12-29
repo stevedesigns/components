@@ -75,6 +75,16 @@ It does not prove native keyboard behavior, accessibility, gestures, safe-area
 layout or service correctness. Native review and app integration still matter.
 Sharing screen code removes a separate reimplementation, not platform testing.
 
+## Seeing the flow
+
+Open **Flow** in the preview for a diagram of your screens. Pick a screen to see
+its states, and tap a box to open it. To add or fix an arrow, tell your agent:
+
+> In the lists design, Create should open the new list, or show the failed state if it can't save.
+
+The diagram shows what the design says. It does not run the app, and it lists
+taps that have no move set. `pnpm ds flow <source>` prints it for a document or PR.
+
 ## Versions
 
 Apps depend on your design, so each release has a version. Ask your agent:
@@ -87,7 +97,7 @@ to set the version and add to the changelog in `design/releases/`.
 | Change | Level | 0.x version | From 1.0.0 |
 |---|---|---|---|
 | Looks, wording, example data | fix | 0.1.0 to 0.1.1 | 1.0.0 to 1.0.1 |
-| New screen, state, component or token | feature | 0.1.0 to 0.1.1 | 1.0.0 to 1.1.0 |
+| New screen, state, component or token; a changed move between screens | feature | 0.1.0 to 0.1.1 | 1.0.0 to 1.1.0 |
 | Any data field or callback added, removed or changed; a screen, state, component or token removed | breaking | 0.1.0 to 0.2.0 | 1.0.0 to 2.0.0 |
 
 A breaking change is allowed. The version tells the app team to expect work.

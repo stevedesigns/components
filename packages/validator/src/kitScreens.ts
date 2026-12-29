@@ -8,6 +8,7 @@
  * Rail 5: copy keys exist; vars match placeholders; copy passes copyRules.
  * Rail 6: every action used by at least one state; every used action declared.
  * Rail 7: every state has a scenario; every scenario names a real state; scenario model complete/typed.
+ * Rail 8: moves (on/after) start from a real action or state and lead to a real screen or state.
  */
 
 import type {
@@ -143,7 +144,42 @@ function _validateKitScreens(
   for (const [screenName, spec] of Object.entries(screens)) {
     const basePath = `screens.${screenName}`;
     issues.push(...validateSingleScreen(screenName, spec, basePath, compMap, ctx));
+    issues.push(...validateMoves(screenName, spec, basePath, screens));
   }
+  return issues;
+}
+
+/** Rail 8: moves start from a real action or state and lead to a real screen or state. */
+function validateMoves(
+  screenName: string,
+  spec: KitScreenSpec,
+  basePath: string,
+  screens: NonNullable<DesignSystem["screens"]>,
+): ValidationIssue[] {
+  const issues: ValidationIssue[] = [];
+  const check = (group: "on" | "after", noun: string, known: string[]) => {
+    for (const [key, target] of Object.entries(spec[group] ?? {})) {
+      const path = `${basePath}.${group}.${key}`;
+      if (!known.includes(key)) {
+        issues.push({ path, message: `Unknown ${noun} '${key}'. Known: ${known.join(", ") || "none"}.` });
+      }
+      for (const move of Array.isArray(target) ? target : [target]) {
+        const to = typeof move === "string" ? move : move.to;
+        const dot = to.indexOf(".");
+        const screen = dot < 0 ? to : to.slice(0, dot);
+        const found = Object.hasOwn(screens, screen) ? screens[screen] : undefined;
+        if (!found) {
+          issues.push({ path, message: `'${to}' leads to unknown screen '${screen}'. Known screens: ${Object.keys(screens).join(", ")}. For a state, write "Screen.state".` });
+        } else if (dot >= 0 && !Object.hasOwn(found.states, to.slice(dot + 1))) {
+          issues.push({ path, message: `'${to}' leads to an unknown state. States of ${screen}: ${Object.keys(found.states).join(", ")}.` });
+        } else if (dot < 0 && screen === screenName) {
+          issues.push({ path, message: `'${to}' is this same screen. Name the state it moves to, such as "${screenName}.${Object.keys(spec.states)[0]}".` });
+        }
+      }
+    }
+  };
+  check("on", "action", Object.keys(spec.actions));
+  check("after", "state", Object.keys(spec.states));
   return issues;
 }
 
