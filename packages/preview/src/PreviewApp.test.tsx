@@ -327,8 +327,8 @@ describe('PreviewApp navigation', () => {
       initialPath: '/SendAmount/default',
     }));
     // Both scenarios for SendAmount should appear as chips
-    expect(getText()).toContain('default');
-    expect(getText()).toContain('prefilled');
+    expect(getText()).toContain('Default');
+    expect(getText()).toContain('Prefilled');
   });
 
   it('switcher chips and scenario content both render (height regression guard)', () => {
@@ -342,8 +342,8 @@ describe('PreviewApp navigation', () => {
     }));
     const text = getText();
     // Switcher chips must be present
-    expect(text).toContain('default');
-    expect(text).toContain('prefilled');
+    expect(text).toContain('Default');
+    expect(text).toContain('Prefilled');
     // Scenario renderScreen output must ALSO be present in the same render
     expect(text).toContain('SendAmount'); // screen id from renderScreen
     expect(text).toContain('ready');      // state id from renderScreen
@@ -396,4 +396,60 @@ describe('Flow page', () => {
     view.click('[accessibilitylabel="Open state x"]');
     expect(view.getText()).toContain('rendered x');
   });
+});
+
+describe('Wall and state pages', () => {
+  const flow = {
+    screens: [{ name: 'NewList', states: ['ready', 'nameTaken'], unmapped: [] }, { name: 'Lists', states: ['ready'], unmapped: [] }],
+    moves: [{ from: { screen: 'NewList', state: 'ready' }, action: 'CREATE', to: { screen: 'Lists' }, when: 'created' }],
+  };
+  const wallScenarios: Scenario[] = [
+    { screen: 'NewList', scenario: 'typing', state: 'ready', model: {} },
+    { screen: 'NewList', scenario: 'nameTaken', state: 'nameTaken', model: {} },
+    { screen: 'Lists', scenario: 'full', state: 'ready', model: {} },
+  ];
+  const app = (path = '/') => React.createElement(PreviewApp, {
+    scenarios: wallScenarios, flow, initialPath: path, notes: { NewList: { typing: { name: 'Name typed' } } },
+    renderScreen: ({ screen, state }) => {
+      if (state === 'nameTaken') throw new Error('broken screen');
+      return React.createElement('div', null, `drawn ${screen} ${state}`);
+    },
+  });
+  const quiet = (run: () => void) => { const was = console.error; console.error = () => {}; try { run(); } finally { console.error = was; } };
+
+  it('draws every state, and one broken screen leaves the rest standing', () => quiet(() => {
+    const view = render(app());
+    expect(view.getText()).toContain('New list');
+    expect(view.getText()).toContain('Name typed');
+    expect(view.getText()).toContain('drawn Lists ready');
+    expect(view.getText()).toContain('Render error');
+    expect(view.query('[inert]')).not.toBeNull();
+  }));
+
+  it('filters to problems, opens one state, and comes back to the same filter', () => quiet(() => {
+    const view = render(app());
+    const chip = (view.queryAll('button') as HTMLElement[]).find((b) => b.textContent === 'Problems')!;
+    act(() => { chip.click(); });
+    expect(view.getText()).not.toContain('drawn Lists');
+    view.click('[accessibilitylabel="New list, Name taken, problem"]');
+    expect(view.getText()).toContain('NewList / nameTaken');
+    view.click('[accessibilitylabel="Back to all screens"]');
+    expect(view.getText()).not.toContain('drawn Lists');
+  }));
+
+  it('steps with the arrow keys, but not while typing, and follows a move', () => quiet(() => {
+    const view = render(app('/NewList/typing'));
+    expect(view.getText()).toContain('Create (created): Lists');
+    const press = (key: string, on: EventTarget = window) => act(() => { on.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })); });
+    press('ArrowRight');
+    expect(view.getText()).toContain('NewList / nameTaken');
+    press('ArrowLeft');
+    const input = document.createElement('input');
+    container.appendChild(input);
+    press('ArrowRight', input);
+    expect(view.getText()).toContain('NewList / typing');
+    const move = (view.queryAll('button') as HTMLElement[]).find((b) => b.textContent?.startsWith('Create (created)'))!;
+    act(() => { move.click(); });
+    expect(view.getText()).toContain('Lists / full');
+  }));
 });

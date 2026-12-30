@@ -94,6 +94,16 @@ It does not prove native keyboard behavior, accessibility, gestures, safe-area
 layout or service correctness. Native review and app integration still matter.
 Sharing screen code removes a separate reimplementation, not platform testing.
 
+## Finding a state
+
+The preview opens on every state as a live picture, grouped by screen. Search, or
+show only Normal, Waiting or Problems. Click one to open it big, with its other
+states and where each tap leads. Left and right arrow keys step through them.
+
+Names and kinds come from the design's own names, so `confirmDelete` reads
+"Confirm delete". To make one plainer, ask your agent to add it to `notes` where
+the preview calls `PreviewApp`.
+
 ## Seeing the flow
 
 Open **Flow** in the preview for a diagram of your screens. Pick a screen to see

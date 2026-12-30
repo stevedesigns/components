@@ -1,11 +1,22 @@
-import { PreviewApp } from "@components/preview";
+import { PreviewApp, type StateNotes } from "@components/preview";
 import { useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
-import { renderScreen, scenarios } from "./generated/src/preview";
+import { flow, renderScreen, scenarios } from "./generated/src/preview";
 import { WorkingApp } from "./WorkingApp";
 
 /** Lets you type in the state tabs too. */
 const typedFields = { NewList: { onTypeName: "name" }, OneList: { onType: "draft" }, EditItem: { onTypeName: "name", onTypeNote: "note" } };
+
+/** Plainer names for the states page. Anything not here is named from the design. */
+const notes: StateNotes = {
+  Lists: { empty: { name: "No lists yet" }, lists: { name: "With lists" }, deleted: { name: "After deleting a list" }, loadFailed: { name: "Couldn’t load" } },
+  NewList: { empty: { name: "Nothing typed" }, typing: { name: "Name typed" }, nameTaken: { name: "Name already used" }, createFailed: { name: "Couldn’t create" } },
+  OneList: {
+    empty: { name: "Empty list" }, items: { name: "With items" }, adding: { name: "Adding an item" }, removed: { name: "Item removed" }, confirmDelete: { name: "Delete this list?" },
+    addFailed: { name: "Couldn’t add" }, removeFailed: { name: "Couldn’t remove" }, undoFailed: { name: "Couldn’t undo" }, deleteFailed: { name: "Couldn’t delete" }, loadFailed: { name: "Couldn’t load" },
+  },
+  EditItem: { unchanged: { name: "Nothing changed" }, changed: { name: "Changes to save" }, nameEmpty: { name: "No name", kind: "problem" }, saveFailed: { name: "Couldn’t save" }, removeFailed: { name: "Couldn’t remove" } },
+};
 
 export default function App() {
   const [working, setWorking] = useState(false);
@@ -25,7 +36,7 @@ export default function App() {
       {working ? (
         <View style={{ flex: 1, width: "100%", maxWidth: 390, overflow: "hidden", alignSelf: "center" }}><WorkingApp /></View>
       ) : (
-        <PreviewApp actionFieldMap={typedFields} initialPath={initialPath} renderScreen={renderScreen} scenarios={scenarios} />
+        <PreviewApp actionFieldMap={typedFields} flow={flow} notes={notes} initialPath={initialPath} renderScreen={renderScreen} scenarios={scenarios} />
       )}
     </View>
   );

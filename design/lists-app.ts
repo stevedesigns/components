@@ -1,12 +1,7 @@
 /**
  * Lists: four screens that share data. Same look and parts as design/list-app.ts.
- *
- * A screen here can say what a tap is called, but not which screen it opens, so the map is:
- *   Lists    OPEN_LIST -> OneList      NEW_LIST -> NewList
- *   NewList  CREATE -> OneList (the new one)      BACK -> Lists
- *   OneList  OPEN_ITEM -> EditItem     CONFIRM_DELETE -> Lists (state "deleted")     BACK -> Lists
- *   EditItem SAVE -> OneList           REMOVE -> OneList (state "removed")           BACK -> OneList
- * examples/lists-preview/WorkingApp.tsx follows it.
+ * `on` and `after` in each screen say where taps lead. They draw the preview's Flow page.
+ * examples/lists-preview/WorkingApp.tsx follows them.
  */
 type Props = Record<string, unknown>;
 const el = (c: string, props: Props = {}, ...children: unknown[]) => (children.length ? { c, props, children } : { c, props });
@@ -121,6 +116,8 @@ export default {
     "one.deleteBody": "Its items are deleted too",
     "one.deleteYes": "Delete",
     "one.deleteNo": "Cancel",
+    "one.removeFailed": "Couldn’t remove {name}",
+    "one.undoFailed": "Couldn’t undo",
     "one.deleteFailed": "Couldn’t delete {name}",
     "edit.title": "Edit item",
     "edit.name": "Name",
@@ -140,6 +137,9 @@ export default {
     Lists: {
       model: { lists: { list: { id: "string", title: "string", detail: "string" } }, changed: "string" },
       actions: { OPEN_LIST: "string", NEW_LIST: null, RELOAD: null },
+      on: { OPEN_LIST: ["OneList", { to: "OneList.loadFailed", when: "failed" }], NEW_LIST: "NewList", RELOAD: "Lists.loading" },
+      after: { loading: [{ to: "Lists.ready", when: "loaded" }, { to: "Lists.loadFailed", when: "failed" }], deleted: { to: "Lists.ready", when: "a few seconds later" } },
+      cantFail: ["NEW_LIST", "deleted"],
       states: {
         loading: { root: el("Screen", { title: copy("lists.title") }, el("LoadingRows", { label: copy("lists.loading") })) },
         ready: allLists(newList),
@@ -157,6 +157,8 @@ export default {
     NewList: {
       model: { name: "string", nameEmpty: "boolean", saving: "boolean" },
       actions: { BACK: null, TYPE_NAME: "string", CREATE: null },
+      on: { BACK: "Lists", CREATE: [{ to: "OneList", when: "created" }, { to: "NewList.createFailed", when: "failed" }], TYPE_NAME: [{ to: "NewList.nameTaken", when: "name already used" }, { to: "NewList.ready", when: "name is free" }] },
+      cantFail: ["BACK"],
       states: {
         ready: newListScreen({ label: copy("new.create"), disabled: bind("nameEmpty") }),
         nameTaken: newListScreen({ label: copy("new.taken"), disabled: true }, { invalid: true }),
@@ -182,11 +184,24 @@ export default {
         items: { list: { id: "string", title: "string", detail: "string", removeLabel: "string" } },
         count: "string", draft: "string", draftEmpty: "boolean", adding: "boolean", deleting: "boolean", changed: "string",
       },
-      actions: { BACK: null, TYPE: "string", ADD: null, OPEN_ITEM: "string", REMOVE: "string", UNDO: null, DELETE: null, CONFIRM_DELETE: null, CANCEL_DELETE: null, RELOAD: null },
+      actions: { BACK: null, TYPE: "string", ADD: null, OPEN_ITEM: "string", REMOVE: "string", RETRY_REMOVE: null, UNDO: null, DELETE: null, CONFIRM_DELETE: null, CANCEL_DELETE: null, RELOAD: null },
+      on: {
+        BACK: "Lists", OPEN_ITEM: "EditItem", RELOAD: "OneList.loading",
+        REMOVE: [{ to: "OneList.removed", when: "removed" }, { to: "OneList.removeFailed", when: "failed" }],
+        RETRY_REMOVE: [{ to: "OneList.removed", when: "removed" }, { to: "OneList.removeFailed", when: "failed" }],
+        UNDO: [{ to: "OneList.ready", when: "undone" }, { to: "OneList.undoFailed", when: "failed" }],
+        ADD: [{ to: "OneList.ready", when: "added" }, { to: "OneList.addFailed", when: "failed" }],
+        DELETE: "OneList.confirmDelete", CANCEL_DELETE: "OneList.ready",
+        CONFIRM_DELETE: [{ to: "Lists.deleted", when: "deleted" }, { to: "OneList.deleteFailed", when: "failed" }],
+      },
+      after: { loading: [{ to: "OneList.ready", when: "loaded" }, { to: "OneList.loadFailed", when: "failed" }], removed: { to: "OneList.ready", when: "a few seconds later" } },
+      cantFail: ["BACK", "OPEN_ITEM", "DELETE", "CANCEL_DELETE", "removed"],
       states: {
         loading: { root: el("Screen", { ...back, title: bind("name") }, el("LoadingRows", { label: copy("one.loading") })) },
         ready: oneList(),
         removed: oneList({ footer: notice("one.removed", "changed", "shared.undo", "UNDO") }),
+        removeFailed: oneList({ footer: notice("one.removeFailed", "changed", "shared.retry", "RETRY_REMOVE") }),
+        undoFailed: oneList({ footer: el("Notice", { message: copy("one.undoFailed"), actionLabel: copy("shared.retry"), onAction: act("UNDO") }) }),
         addFailed: oneList({ footer: notice("one.addFailed", "changed", "shared.retry", "ADD") }),
         confirmDelete: oneList({
           overlay: el("ConfirmSheet", {
@@ -203,6 +218,8 @@ export default {
         items: { state: "ready", model: one },
         adding: { state: "ready", model: { ...one, draft: "Butter", draftEmpty: false, adding: true } },
         removed: { state: "removed", model: { ...one, items: groceries.filter((i) => i.title !== "Bread"), count: "3 items", changed: "Bread" } },
+        removeFailed: { state: "removeFailed", model: { ...one, changed: "Bread" } },
+        undoFailed: { state: "undoFailed", model: { ...one, items: groceries.filter((i) => i.title !== "Bread"), count: "3 items", changed: "Bread" } },
         addFailed: { state: "addFailed", model: { ...one, draft: "Butter", draftEmpty: false, changed: "Butter" } },
         confirmDelete: { state: "confirmDelete", model: one },
         deleting: { state: "confirmDelete", model: { ...one, deleting: true } },
@@ -213,13 +230,16 @@ export default {
     EditItem: {
       model: { listName: "string", name: "string", quantity: "string", note: "string", atMinimum: "boolean", cannotSave: "boolean", saving: "boolean" },
       actions: { BACK: null, TYPE_NAME: "string", TYPE_NOTE: "string", LESS: null, MORE: null, REMOVE: null, SAVE: null },
-      states: { ready: editItem(save), saveFailed: editItem(notice("edit.failed", "name", "shared.retry", "SAVE")) },
+      on: { BACK: "OneList", REMOVE: [{ to: "OneList.removed", when: "removed" }, { to: "EditItem.removeFailed", when: "failed" }], SAVE: [{ to: "OneList", when: "saved" }, { to: "EditItem.saveFailed", when: "failed" }] },
+      cantFail: ["BACK", "LESS", "MORE"],
+      states: { ready: editItem(save), saveFailed: editItem(notice("edit.failed", "name", "shared.retry", "SAVE")), removeFailed: editItem(notice("one.removeFailed", "name", "shared.retry", "REMOVE")) },
       scenarios: {
         unchanged: { state: "ready", model: edit },
         changed: { state: "ready", model: { ...edit, quantity: "3", note: "Free range", cannotSave: false } },
         nameEmpty: { state: "ready", model: { ...edit, name: "", quantity: "1", atMinimum: true } },
         saving: { state: "ready", model: { ...edit, quantity: "3", note: "Free range", cannotSave: false, saving: true } },
         saveFailed: { state: "saveFailed", model: { ...edit, quantity: "3", note: "Free range", cannotSave: false } },
+        removeFailed: { state: "removeFailed", model: edit },
       },
     },
   },

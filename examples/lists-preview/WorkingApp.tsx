@@ -140,6 +140,7 @@ export function WorkingApp() {
           }}
           onReload={() => setListState("ready")}
           onRemove={(id) => removeItem(list, id)}
+          onRetryRemove={() => undefined}
           onType={setDraft}
           onUndo={() => {
             setItems(list.id, () => removed.before);
