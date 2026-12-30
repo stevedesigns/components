@@ -19,6 +19,17 @@ validates, generates and watches the configured source while serving its preview
 - Check direct scenario links, both themes and edited content in the preview.
   Web review does not substitute for native/accessibility/integration testing.
 
+## Skills
+
+Read the matching file in `.agents/skills/` before starting:
+
+- Adding or changing a screen, or asked what is missing or wrong in a design:
+  `find-missing-states`. A design is not done until `pnpm ds doctor` finds
+  nothing to fix.
+- Releasing or handing off a design: `release-design`.
+- Moving an app to a newer design: `update-design-package`.
+- Getting the latest version of this tool: `update-tool`.
+
 ## Design versions
 
 A generated package is an API that apps depend on. After changing a design that

@@ -52,7 +52,7 @@ describe("orientation", () => {
   });
   it("serves every guide, as a tool and as a resource", async () => {
     const { resources } = await repoClient.listResources();
-    expect(resources).toHaveLength(8);
+    expect(resources).toHaveLength(10);
     for (const { uri } of resources) {
       const topic = uri.split("/").pop()!;
       const { text, isError } = await call("get_guide", { topic }, repoClient);
@@ -184,7 +184,11 @@ it("warns about missing failure designs without failing the check", async () => 
   expect(data).toMatchObject({ ok: true, warning: expect.stringContaining("MessageCompose: BACK") });
   const doctor = (await call("doctor_design", { source: "design/gaps.ts" })).data;
   expect(doctor.ok).toBe(false);
-  expect(doctor.problems.map((p: { path: string }) => p.path)).toEqual(["screens.MessageCompose.on.BACK"]);
+  expect(doctor.designs[0].problems.map((p: { path: string }) => p.path)).toEqual(["screens.MessageCompose.on.BACK"]);
+  // Without a source it covers designs that design.config.json does not point at.
+  const all = (await call("doctor_design")).data.designs.map((d: { source: string }) => d.source);
+  expect(all).toContain("design/gaps.ts");
+  expect((await call("get_workspace")).data.allDesigns).toContain("design/gaps.ts");
 });
 
 it("generates standalone host screens", async () => {

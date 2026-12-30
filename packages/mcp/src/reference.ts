@@ -14,6 +14,8 @@ const guides = {
   "kit-screens": { file: "docs/KIT-SCREENS.md", about: "Screens built from an app's real component kit: model, actions, states, scenarios" },
   kits: { file: "AGENTS.md", section: "## Kits", about: "Kit manifests and extraction" },
   "preview-adapter": { file: "AGENTS.md", section: "## Preview app", about: "Preview architecture and adding a kit adapter" },
+  "missing-states": { file: ".agents/skills/find-missing-states/SKILL.md", about: "Finding and fixing what a design still needs, such as failure states" },
+  "tool-update": { file: ".agents/skills/update-tool/SKILL.md", about: "Getting the latest version of this tool" },
   releases: { file: ".agents/skills/release-design/SKILL.md", about: "Versioning and releasing a changed design" },
   "app-update": { file: ".agents/skills/update-design-package/SKILL.md", about: "Moving an app to a newer design package" },
   "self-dev": { file: "docs/SELF-DEV.md", about: "Improving this tool's own UI with the tool" },

@@ -39,6 +39,11 @@ An agent can run it without questions:
 This sets up the design side. The real app is a separate project that installs
 the generated screens.
 
+## Updating the tool
+
+Ask your agent: **“Update the design tool to the latest version.”** It keeps your
+designs, then tells you what is new and what it found in them.
+
 ## Your working loop
 
 Tell your agent what should change. Review the scenario in the browser. Repeat.
@@ -103,9 +108,9 @@ Once your screens have moves, the preview also warns when something has no desig
 for failing, such as removing an item while offline. Ask your agent to design it,
 or to mark it as something that can't fail.
 
-For the full list, ask your agent to run `pnpm ds doctor` and fix what it finds.
-It checks every design and gives a fix for each problem. `pnpm design:doctor` is
-different: it checks that your computer is set up.
+To see everything a design still needs, ask your agent:
+
+> What's missing in my lists design?
 
 ## Versions
 
@@ -167,4 +172,5 @@ edits.
 5. Run validation after edits. Use its paths and allowed values to repair errors.
 6. Preview-only interaction must not invoke production services.
 7. Do not alter the app repo or kit implementation unless separately requested.
-8. Report what was actually tested. A web screenshot is not a native test.
+8. Follow `.agents/skills/find-missing-states/SKILL.md` before calling a design done.
+9. Report what was actually tested. A web screenshot is not a native test.
